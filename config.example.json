@@ -1,0 +1,61 @@
+{
+  "rexora_db": "C:/REXORA/data/rexora.sqlite3",
+  "rexora_root": "C:/REXORA",
+  "negocio": {
+    "nombre": "",
+    "telefono": "",
+    "whatsapp": "",
+    "correo": "",
+    "direccion": "",
+    "mapa_url": "",
+    "horario": []
+  },
+  "precios": {
+    "publicar_formula": false,
+    "vigencia_dias": 7
+  },
+  "existencias": {
+    "mostrar_exactas": false,
+    "ultimas_piezas": 2
+  },
+  "pedidos": {
+    "anticipo_pct": 50,
+    "tiempo_sobre_pedido": "",
+    "hora_corte": ""
+  },
+  "entrega": {
+    "recoger_en_tienda": true,
+    "local": {
+      "habilitada": false,
+      "costo_cents": 0,
+      "codigos_postales": [],
+      "texto": ""
+    }
+  },
+  "pago": {
+    "en_tienda": true,
+    "transferencia": {
+      "habilitada": true,
+      "banco": "",
+      "titular": "",
+      "clabe": ""
+    }
+  },
+  "correo_smtp": {
+    "host": "",
+    "puerto": 587,
+    "usuario": "",
+    "contrasena": "",
+    "remitente": ""
+  },
+  "fuentes_google": true,
+  "cookie_segura": false,
+  "consulta_proveedores": {
+    "habilitada": false,
+    "url": "http://127.0.0.1:8088",
+    "usuario": "",
+    "contrasena": "",
+    "por_hora": 20,
+    "por_cliente_hora": 3
+  }
+}

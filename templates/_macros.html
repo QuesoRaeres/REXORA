@@ -1,0 +1,52 @@
+{% macro icon(name, cls='') -%}<svg class="{{ cls }}" aria-hidden="true"><use href="#{{ name }}"/></svg>{%- endmacro %}
+
+{% macro part(name, cls='') -%}<svg class="ill {{ cls }}" viewBox="0 0 120 120" aria-hidden="true"><use href="#{{ name }}"/></svg>{%- endmacro %}
+
+{% macro part_icon(categoria) -%}{{ {'frenos':'p-disc','suspension':'p-shock','direccion':'p-tierod','motor':'p-belt','filtros':'p-oilfilter','encendido':'p-plug','electrico':'p-battery','enfriamiento':'p-waterpump','embrague':'p-clutch'}.get(categoria, 'p-oilfilter') }}{%- endmacro %}
+
+{% macro avail(d) -%}
+<span class="avail {{ d.estado }}">{% if d.estado == 'pedido' %}{{ icon('i-clock') }}{% else %}{{ icon('i-check') }}{% endif %}{{ d.texto }}</span>
+{%- endmacro %}
+
+{% macro compat_badge(c) -%}
+{% if c == 'verificada' %}<span class="badge b-ok">{{ icon('i-check') }}Compatible verificado</span>
+{% elif c == 'fabricante' %}<span class="badge b-info">{{ icon('i-info') }}Según fabricante</span>
+{% elif c == 'no_compatible' %}<span class="badge b-no">{{ icon('i-x') }}No compatible</span>
+{% elif c == 'sin_info' %}<span class="badge b-none">{{ icon('i-help') }}Sin información</span>{% endif %}
+{%- endmacro %}
+
+{% macro price(p, big=False) -%}
+{% if p.precio_cents is not none %}<span class="price"{% if big %} style="font-size:30px"{% endif %}>{{ money(p.precio_cents) }}<small>IVA incluido</small></span>
+{% else %}<span class="price-tbd">Precio por confirmar</span>{% endif %}
+{%- endmacro %}
+
+{% macro media(p, cls='media') -%}
+{% if p.imagenes %}<img src="{{ p.imagenes[0] }}" alt="{{ p.nombre }} {{ p.numero_parte }}" loading="lazy" decoding="async" width="500" height="500" data-fallback="{{ part_icon(p.categoria) }}">
+{% else %}{{ part(part_icon(p.categoria)) }}<span>Foto no disponible</span>{% endif %}
+{%- endmacro %}
+
+{% macro card(p) -%}
+<article class="card">
+  <a class="media{% if not p.imagenes %} noimg{% endif %}" href="{{ url_for('producto', sku=p.sku) }}" tabindex="-1" aria-hidden="true">{{ media(p) }}</a>
+  <div class="body">
+    <div>
+      <span class="brand">{{ p.marca }}</span>
+      <a class="pname" href="{{ url_for('producto', sku=p.sku) }}">{{ p.nombre }}</a>
+      <span class="pn"><span title="Número de parte">{{ p.numero_parte }}</span><span title="SKU">{{ p.sku }}</span></span>
+      {% if p.compat %}<div style="margin-top:6px">{{ compat_badge(p.compat) }}</div>{% endif %}
+      {% if p.motivo and p.motivo != 'Coincide la pieza' %}<span class="why">{{ p.motivo }}</span>{% endif %}
+    </div>
+    <div class="foot">
+      {{ price(p) }}
+      {{ avail(p.disponibilidad) }}
+      {% if p.precio_cents is not none %}
+      <button class="btn btn-primary" type="button" data-add="{{ p.sku }}" data-name="{{ p.nombre }}"><span class="lbl">Agregar</span></button>
+      {% else %}
+      <a class="btn btn-secondary" href="{{ url_for('cotizar', sku=p.sku, pieza=p.nombre, numero=p.numero_parte) }}">Solicitar cotización</a>
+      {% endif %}
+    </div>
+  </div>
+</article>
+{%- endmacro %}
+
+{% macro err(errores, name) -%}<span class="err" id="e-{{ name }}" role="alert">{% if errores.get(name) %}{{ icon('i-alert') }}{{ errores[name] }}{% endif %}</span>{%- endmacro %}

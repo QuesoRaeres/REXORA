@@ -1,0 +1,56 @@
+{% extends 'interno/_panel.html' %}
+{% from '_macros.html' import avail with context %}
+{% block panel %}
+<div class="admin-cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)">
+  <div class="table-scroll" style="max-height:75vh;overflow:auto"><table class="data">
+    <thead><tr><th>SKU</th><th>Pieza</th><th>Disponibilidad</th></tr></thead>
+    <tbody>{% for x in productos %}<tr {% if p and x.sku == p.sku %}style="background:var(--surface)"{% endif %}>
+      <td><a class="mono" href="{{ url_for('staff_catalog', sku=x.sku) }}">{{ x.sku }}</a></td>
+      <td>{{ x.nombre }}<div class="muted mono" style="font-size:12px">{{ x.numero_parte }}</div></td><td>{{ avail(x.disponibilidad) }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <div>
+  {% if p %}
+    <div class="panel">
+      <p class="eyebrow">{{ p.sku }} · {{ p.numero_parte }}</p>
+      <h2 style="margin:6px 0 4px">{{ p.nombre }}</h2>
+      <p class="muted">{{ p.aplicacion or 'Sin aplicación del fabricante' }}</p>
+      <a href="{{ url_for('producto', sku=p.sku) }}" target="_blank">Ver como cliente</a>
+    </div>
+    <form class="panel" method="post">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="sku" value="{{ p.sku }}"><input type="hidden" name="accion" value="contenido">
+      <h3 style="margin-bottom:12px">Texto público</h3>
+      <div style="display:grid;gap:12px">
+        <label class="field">Nombre público <span class="hint">vacío = «{{ p.tipo_nombre }} {{ p.marca }}»</span><input name="nombre_publico" maxlength="120" value="{{ extra.get('nombre_publico', '') }}"></label>
+        <label class="field">Descripción<textarea name="descripcion" maxlength="1000">{{ extra.get('descripcion', '') }}</textarea></label>
+        <label class="check"><input type="checkbox" name="destacado" value="1" {% if extra.get('destacado') %}checked{% endif %}>Destacar en el inicio</label>
+        <button class="btn btn-primary" type="submit">Guardar texto</button>
+      </div>
+    </form>
+    <div class="panel">
+      <h3 style="margin-bottom:10px">Compatibilidad revisada</h3>
+      {% if compat %}<div class="table-scroll"><table class="data"><thead><tr><th>Vehículo</th><th>Años</th><th>Motor</th><th>Resultado</th><th></th></tr></thead><tbody>
+        {% for r in compat %}<tr><td>{{ r.marca }} {{ r.modelo }}{% if r.version %} {{ r.version }}{% endif %}{% if r.nota %}<div class="muted" style="font-size:12px">{{ r.nota }}</div>{% endif %}</td>
+          <td>{{ r.anio_desde }}–{{ r.anio_hasta }}</td><td>{{ r.motor or '—' }}</td><td>{{ 'Verificada' if r.estado == 'verificada' else 'No compatible' }}<div class="muted" style="font-size:12px">{{ r.verificado_por }}</div></td>
+          <td><form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="sku" value="{{ p.sku }}"><input type="hidden" name="accion" value="quitar_compat"><input type="hidden" name="id" value="{{ r.id }}"><button class="btn btn-ghost btn-sm" type="submit">Quitar</button></form></td></tr>{% endfor %}
+      </tbody></table></div>{% else %}<p class="muted">Aún no hay revisiones para esta pieza.</p>{% endif %}
+      <form method="post" style="margin-top:14px">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="sku" value="{{ p.sku }}"><input type="hidden" name="accion" value="compat">
+        <div class="form-grid">
+          <label class="field">Marca<select name="marca" required><option value="">Elige</option>{% for m in marcas_vehiculo %}<option>{{ m }}</option>{% endfor %}</select></label>
+          <label class="field">Modelo<input name="modelo" required></label>
+          <label class="field">Desde<input name="anio_desde" type="number" min="1950" max="2035" required></label>
+          <label class="field">Hasta<input name="anio_hasta" type="number" min="1950" max="2035" required></label>
+          <label class="field">Motor <span class="hint">opcional</span><input name="motor" placeholder="1.6 L"></label>
+          <label class="field">Versión <span class="hint">opcional</span><input name="version"></label>
+          <label class="field">Resultado<select name="estado"><option value="verificada">Verificada</option><option value="no_compatible">No compatible</option></select></label>
+          <label class="field">Nota pública <span class="hint">opcional</span><input name="nota" maxlength="200"></label>
+        </div>
+        <button class="btn btn-primary" type="submit" style="margin-top:12px">Agregar revisión</button>
+      </form>
+    </div>
+  {% else %}
+    <div class="panel"><p class="muted">Elige una pieza de la lista para editar su texto público y su compatibilidad revisada. Precio, existencias y datos de la pieza vienen de REXORA y aquí solo se leen.</p></div>
+  {% endif %}
+  </div>
+</div>
+{% endblock %}

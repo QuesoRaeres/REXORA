@@ -1,0 +1,32 @@
+{% extends 'interno/_panel.html' %}
+{% block panel %}
+<div class="cat-head"><div><p class="eyebrow">Cotización</p><h1 class="mono" style="margin-top:6px">{{ q.folio }}</h1></div><span class="status st-recibido">{{ estados_cot.get(q.estado, q.estado) }}</span></div>
+<div class="admin-cols">
+  <div class="panel">
+    <div class="table-scroll"><table class="data"><tbody>
+      <tr><th scope="row">Cliente</th><td>{{ q.nombre }} · <span class="mono">{{ q.telefono }}</span>{% if q.correo %} · {{ q.correo }}{% endif %}</td></tr>
+      <tr><th scope="row">Responder por</th><td>{{ q.responder_por }}</td></tr>
+      <tr><th scope="row">Pieza</th><td>{{ q.pieza }} × {{ q.cantidad }}</td></tr>
+      <tr><th scope="row">Vehículo</th><td>{{ q.vehiculo or '—' }}</td></tr>
+      <tr><th scope="row">No. de parte</th><td class="mono">{{ q.numero_parte or '—' }}</td></tr>
+      <tr><th scope="row">VIN</th><td class="mono">{{ q.vin or '—' }}</td></tr>
+      {% if q.sku %}<tr><th scope="row">SKU</th><td><a class="mono" href="{{ url_for('producto', sku=q.sku) }}">{{ q.sku }}</a></td></tr>{% endif %}
+      {% if q.mensaje %}<tr><th scope="row">Comentarios</th><td>{{ q.mensaje }}</td></tr>{% endif %}
+    </tbody></table></div>
+    {% if q.con_foto %}<img src="{{ url_for('staff_quote_photo', folio=q.folio) }}" alt="Foto enviada por el cliente" style="margin-top:14px;max-width:360px;border-radius:12px;border:1px solid var(--line)">{% endif %}
+    {% if wa %}<a class="btn btn-wa btn-sm" style="margin-top:14px" href="{{ wa }}" target="_blank" rel="noopener">Responder por WhatsApp</a>{% endif %}
+  </div>
+  <form class="panel" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <h2 style="font-size:18px;margin-bottom:12px">Respuesta</h2>
+    <div style="display:grid;gap:14px">
+      <label class="field">Precio al cliente (MXN, IVA incluido, pesos enteros)<input type="number" step="1" min="0" name="precio" value="{{ (q.precio_cents // 100) if q.precio_cents else ((q.precio_mostrado_cents // 100) if q.precio_mostrado_cents else '') }}">{% if q.precio_mostrado_cents %}<span class="hint">El cliente vio {{ money(q.precio_mostrado_cents) }} (cotización al momento) · Disponible al siguiente día</span>{% endif %}</label>
+      <label class="field">Válido hasta<input type="date" name="vigencia" value="{{ q.vigencia }}"></label>
+      <label class="field">Mensaje<textarea name="respuesta" maxlength="1000">{{ q.respuesta }}</textarea></label>
+      <label class="field">Estado<select name="estado">{% for k, t in estados_cot.items() %}<option value="{{ k }}" {% if k == q.estado or (q.estado == 'nueva' and k == 'respondida') %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+      <button class="btn btn-primary" type="submit">Guardar</button>
+      <p class="note">El cliente ve esta respuesta en su cuenta, si tiene una.</p>
+    </div>
+  </form>
+</div>
+{% endblock %}

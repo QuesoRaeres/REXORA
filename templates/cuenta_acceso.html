@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, err with context %}
+{% block title %}{{ 'Crear cuenta' if modo == 'registro' else 'Entrar' }}{% endblock %}
+{% block content %}
+<div class="wrap" style="max-width:480px;padding:28px 16px 48px">
+  <div class="tabs" role="tablist" aria-label="Acceso" style="margin-bottom:18px">
+    <button type="button" role="tab" id="t-in" aria-controls="p-in" aria-selected="{{ 'false' if modo == 'registro' else 'true' }}" {% if modo == 'registro' %}tabindex="-1"{% endif %}>Entrar</button>
+    <button type="button" role="tab" id="t-up" aria-controls="p-up" aria-selected="{{ 'true' if modo == 'registro' else 'false' }}" {% if modo != 'registro' %}tabindex="-1"{% endif %}>Crear cuenta</button>
+    <span class="tab-ink" aria-hidden="true"></span>
+  </div>
+  <div id="p-in" role="tabpanel" aria-labelledby="t-in" {% if modo == 'registro' %}hidden{% endif %}>
+    <form class="panel" method="post" action="{{ url_for('cuenta_entrar') }}" data-once>
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="siguiente" value="{{ siguiente }}">
+      {% if errores.get('general') %}<div class="alert error" style="margin-bottom:14px">{{ icon('i-alert') }}<p>{{ errores.general }}</p></div>{% endif %}
+      <div style="display:grid;gap:16px">
+        <label class="field big">Tu teléfono o correo<input name="usuario" type="text" autocomplete="username" required value="{{ datos.get('usuario', '') }}" placeholder="Ej. 7221234567">{{ err(errores, 'usuario') }}</label>
+        <label class="field big">Contraseña<input name="contrasena" type="password" autocomplete="current-password" required></label>
+        <button class="btn btn-primary btn-block btn-lg" type="submit">Entrar</button>
+        <p class="note">¿Ya compras en nuestra tienda? Escribe tu teléfono: si ya te tenemos registrado, solo creas tu contraseña.</p>
+        {% set ayuda_wa = wa_link('Hola, olvidé mi contraseña de la tienda en línea.') %}
+        {% if ayuda_wa %}<p class="note">¿Olvidaste tu contraseña? <a href="{{ ayuda_wa }}" target="_blank" rel="noopener">Pídenos ayuda por WhatsApp</a>.</p>{% endif %}
+      </div>
+    </form>
+  </div>
+  <div id="p-up" role="tabpanel" aria-labelledby="t-up" {% if modo != 'registro' %}hidden{% endif %}>
+    <form class="panel" method="post" action="{{ url_for('cuenta_registro') }}" data-once>
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="siguiente" value="{{ siguiente }}">
+      {% if aviso %}<input type="hidden" name="aviso" value="{{ aviso }}">{% endif %}
+      {% if aviso == 'ya_cliente' %}
+      <div class="alert ok" style="margin-bottom:14px">{{ icon('i-check') }}<p><strong>¡Ya te tenemos registrado como cliente!</strong> Solo crea una contraseña para tu cuenta en línea.</p></div>
+      {% elif aviso == 'sin_cuenta' %}
+      <div class="alert info" style="margin-bottom:14px">{{ icon('i-info') }}<p>Aún no hay cuenta con ese dato. Créala aquí en un minuto.</p></div>
+      {% endif %}
+      <div style="display:grid;gap:16px">
+        <label class="field big">Teléfono celular <span class="hint">10 dígitos</span><input name="telefono" type="tel" inputmode="numeric" autocomplete="tel-national" required value="{{ datos.get('telefono', '') }}" placeholder="Ej. 7221234567">{{ err(errores, 'telefono') }}</label>
+        <label class="field big">Crea una contraseña <span class="hint">mínimo 8 letras o números</span><input name="contrasena" type="password" autocomplete="new-password" minlength="8" required>{{ err(errores, 'contrasena') }}</label>
+        <label class="field big">Tu nombre <span class="hint">opcional</span><input name="nombre" autocomplete="name" value="{{ datos.get('nombre', '') }}">{{ err(errores, 'nombre') }}</label>
+        <label class="field big">Correo <span class="hint">opcional, lo puedes agregar después</span><input name="correo" type="email" autocomplete="email" value="{{ datos.get('correo', '') }}">{{ err(errores, 'correo') }}</label>
+        <label class="check"><input type="checkbox" name="avisos_whatsapp" value="1" checked>Avisarme de mis pedidos por WhatsApp</label>
+        <button class="btn btn-primary btn-block btn-lg" type="submit">Crear mi cuenta</button>
+        <p class="note">Puedes comprar sin cuenta. La cuenta sirve para ver tus pedidos y cotizaciones en un solo lugar. <a href="{{ url_for('ayuda', tema='privacidad') }}">Aviso de privacidad</a>.</p>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

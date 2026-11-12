@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon with context %}
+{% block title %}Pedido {{ o.folio }}{% endblock %}
+{% block content %}
+<div class="wrap narrow" style="padding-bottom:48px">
+  <nav class="crumbs" aria-label="Ruta"><a href="{{ url_for('seguimiento') }}">Mis pedidos</a><span aria-hidden="true">/</span><span aria-current="page">{{ o.folio }}</span></nav>
+  {% if nuevo %}
+  <div class="alert ok" style="margin-bottom:18px" data-order-placed>{{ icon('i-check') }}<p><strong>¡Recibimos tu pedido!</strong> Guarda tu folio <span class="mono">{{ o.folio }}</span>. Te confirmamos precios y compatibilidad en horario de atención.</p></div>
+  {% endif %}
+  <div class="cat-head">
+    <div><p class="eyebrow">Pedido</p><h1 class="mono" style="margin-top:6px">{{ o.folio }}</h1><p class="muted" style="margin-top:4px">Hecho el {{ o.creado[:10] }}</p></div>
+    <span class="status st-{{ o.estado }}">{{ estados[o.estado][0] }}</span>
+  </div>
+
+  {% set orden_estados = ['recibido', 'confirmado', 'consiguiendo', 'listo' if o.entrega == 'tienda' else 'en_camino', 'entregado'] %}
+  {% if o.estado != 'cancelado' %}
+  {% set idx = orden_estados.index(o.estado) if o.estado in orden_estados else (1 if o.estado == 'esperando_anticipo' else 0) %}
+  <div class="progress" style="grid-template-columns:repeat(5,1fr)" aria-label="Avance">
+    {% for e in orden_estados %}<div class="{% if loop.index0 <= idx %}on{% endif %}">{{ estados[e][0] }}</div>{% endfor %}
+  </div>
+  {% endif %}
+  <div class="panel">
+    <p><strong>{{ estados[o.estado][0] }}.</strong> {{ estados[o.estado][1] }}</p>
+    {% if o.fecha_estimada %}<p class="muted" style="margin-top:6px">Fecha estimada: {{ o.fecha_estimada }}</p>{% endif %}
+    {% if retraso %}<div class="alert warn" style="margin-top:12px">{{ icon('i-clock') }}<p>Tu pedido va con retraso respecto a la fecha estimada. Te escribiremos con la nueva fecha; si prefieres, contáctanos.</p></div>{% endif %}
+    {% if o.anticipo_cents and o.pagado_cents < o.anticipo_cents and o.estado not in ('cancelado', 'entregado') %}
+    <div class="alert warn" style="margin-top:12px">{{ icon('i-info') }}<p>Para conseguir las piezas sobre pedido necesitamos un anticipo de <strong>{{ money(o.anticipo_cents) }}</strong>.</p></div>
+    {% endif %}
+    {% if o.pago == 'transferencia' and transferencia and transferencia.habilitada and o.estado not in ('cancelado', 'entregado') %}
+    <div class="table-scroll" style="margin-top:14px"><table class="data"><tbody>
+      <tr><th scope="row">Banco</th><td>{{ transferencia.banco }}</td></tr>
+      <tr><th scope="row">Titular</th><td>{{ transferencia.titular }}</td></tr>
+      <tr><th scope="row">CLABE</th><td class="mono">{{ transferencia.clabe }} <button class="copy" type="button" data-copy="{{ transferencia.clabe }}" aria-label="Copiar CLABE">{{ icon('i-copy') }}</button></td></tr>
+      <tr><th scope="row">Concepto</th><td class="mono">{{ o.folio }}</td></tr>
+    </tbody></table></div>
+    <p class="note" style="margin-top:8px">Envíanos tu comprobante{% if biz.whatsapp_url %} por <a href="{{ wa_link('Comprobante del pedido ' ~ o.folio) }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}.</p>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <h2 style="font-size:19px;margin-bottom:6px">Piezas</h2>
+    {% for l in lineas %}
+    <div class="line" style="grid-template-columns:minmax(0,1fr) auto">
+      <div><span class="brand">{{ l.marca }}</span><div><a class="lname" href="{{ url_for('producto', sku=l.sku) }}">{{ l.nombre }}</a></div>
+        <span class="pn"><span>{{ l.numero_parte }}</span><span>{{ l.sku }}</span></span>
+        {% if l.origen == 'pedido' %}<div class="avail pedido" style="margin-top:4px">{{ icon('i-clock') }}Sobre pedido</div>{% endif %}</div>
+      <div class="right"><span>{{ l.cantidad }} × {{ money(l.precio_cents) }}</span><strong>{{ money(l.total_cents) }}</strong></div>
+    </div>
+    {% endfor %}
+    <div style="margin-top:12px">
+      <div class="sum-row"><span>Subtotal</span><span>{{ money(o.subtotal_cents) }}</span></div>
+      {% if o.envio_cents %}<div class="sum-row"><span>Entrega</span><span>{{ money(o.envio_cents) }}</span></div>{% endif %}
+      <div class="sum-row total"><span>Total con IVA</span><span>{{ money(o.total_cents) }}</span></div>
+      {% if o.pagado_cents %}<div class="sum-row"><span>Pagado</span><span>{{ money(o.pagado_cents) }}</span></div>{% endif %}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2 style="font-size:19px;margin-bottom:14px">Historial</h2>
+    <ol class="timeline">
+      {% for e in eventos|reverse %}<li class="{% if not loop.first %}past{% endif %}"><span class="dot" aria-hidden="true"></span><div><strong>{{ estados.get(e.estado, (e.estado,))[0] }}</strong><p class="muted" style="font-size:14px">{{ e.texto }}</p><time datetime="{{ e.creado }}">{{ e.creado[:16]|replace('T', ' ') }} UTC</time></div></li>{% endfor %}
+    </ol>
+  </div>
+
+  <div class="panel">
+    <h2 style="font-size:19px;margin-bottom:8px">Entrega</h2>
+    <p>{% if o.entrega == 'tienda' %}Recoger en tienda{% if biz.direccion %}: {{ biz.direccion }}{% endif %}{% else %}Entrega local en {{ o.direccion }}, C.P. {{ o.cp }}{% endif %}</p>
+    <p class="muted" style="margin-top:4px">Pago: {{ 'en tienda' if o.pago == 'tienda' else 'transferencia' }}{% if o.factura %} · con factura{% endif %}</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+      {% if biz.whatsapp_url %}<a class="btn btn-wa" href="{{ wa_link('Hola, pregunto por mi pedido ' ~ o.folio) }}" target="_blank" rel="noopener">{{ icon('i-wa') }}Preguntar por WhatsApp</a>{% endif %}
+      <a class="btn btn-secondary" href="{{ url_for('contacto') }}">Contacto</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

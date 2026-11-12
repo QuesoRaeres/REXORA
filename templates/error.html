@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import part with context %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block content %}
+<div class="wrap narrow" style="padding:56px 16px">
+  <div class="empty animable">
+    <span class="art">{{ part('p-tierod') }}</span>
+    <div>
+      <p class="eyebrow">Error {{ codigo }}</p>
+      <h2 style="margin-top:6px">{{ titulo }}</h2>
+      {% if detalle and codigo != 404 %}<p>{{ detalle }}</p>{% else %}<p>Busca la pieza que necesitas o vuelve al inicio.</p>{% endif %}
+      <div class="actions">
+        <a class="btn btn-primary" href="{{ url_for('inicio') }}">Ir al inicio</a>
+        <a class="btn btn-secondary" href="{{ url_for('cotizar') }}">Solicitar cotización</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

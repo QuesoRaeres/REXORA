@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon with context %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block content %}
+<div class="wrap" style="padding-bottom:48px">
+  <nav class="crumbs" aria-label="Ruta"><a href="{{ url_for('inicio') }}">Inicio</a><span aria-hidden="true">/</span><span>Ayuda</span><span aria-hidden="true">/</span><span aria-current="page">{{ titulo }}</span></nav>
+  <div class="layout help-layout">
+    <nav aria-label="Temas de ayuda" class="desk-only" style="display:grid;gap:2px;position:sticky;top:128px">
+      {% for k, t in temas.items() %}<a class="opt" style="text-decoration:none;color:inherit;{% if k == tema %}font-weight:600;color:var(--accent){% endif %}" href="{{ url_for('ayuda', tema=k) }}" {% if k == tema %}aria-current="page"{% endif %}>{{ t }}</a>{% endfor %}
+    </nav>
+    <article class="panel" style="max-width:760px">
+      <h1 style="margin-bottom:14px">{{ titulo }}</h1>
+      <div style="display:grid;gap:12px;max-width:68ch">
+      {% if tema == 'como-comprar' %}
+        <p><strong>1. Busca tu pieza.</strong> Escribe el nombre, el número de parte o tu vehículo en el buscador, o elige marca, modelo y año.</p>
+        <p><strong>2. Revisa la compatibilidad.</strong> Cada pieza indica si está <em>verificada</em> por un asesor, si corresponde <em>según el fabricante</em> o si no tenemos información.</p>
+        <p><strong>3. Agrega al carrito</strong> las piezas con precio publicado. Las demás puedes pedirlas en «Solicitar cotización».</p>
+        <p><strong>4. Envía tu pedido.</strong> Lo revisamos y te confirmamos antes de cobrar. Las piezas sobre pedido requieren un anticipo del {{ anticipo_pct }} %.</p>
+        <p><strong>5. Sigue tu pedido</strong> en «Mis pedidos» con tu folio y los últimos 4 dígitos de tu teléfono.</p>
+      {% elif tema == 'envios' %}
+        {% if entrega.recoger_en_tienda %}<p><strong>Recoger en tienda.</strong> Sin costo. Te avisamos cuando tu pedido esté listo.{% if biz.direccion %} Dirección: {{ biz.direccion }}.{% endif %}</p>{% endif %}
+        {% if entrega.local and entrega.local.habilitada %}<p><strong>Entrega local.</strong> {{ entrega.local.texto }}{% if entrega.local.costo_cents %} Costo: {{ money(entrega.local.costo_cents) }}.{% endif %}</p>
+        {% else %}<p>Por ahora no hacemos entregas a domicilio desde la tienda en línea. Si lo necesitas, <a href="{{ url_for('contacto') }}">pregúntanos</a>.</p>{% endif %}
+        <p><strong>Piezas sobre pedido.</strong> Las conseguimos después de recibir el anticipo{% if tiempo_pedido %}; el tiempo habitual es {{ tiempo_pedido }}{% endif %}. Te avisamos de cualquier cambio de fecha.</p>
+      {% elif tema == 'pagos' %}
+        {% if pago.en_tienda %}<p><strong>En tienda.</strong> Pagas al recoger tu pedido.</p>{% endif %}
+        {% if pago.transferencia and pago.transferencia.habilitada %}<p><strong>Transferencia bancaria.</strong> Te damos los datos al confirmar el pedido. Pon tu folio como concepto.</p>{% endif %}
+        <p><strong>Anticipo.</strong> Para piezas sobre pedido pedimos el {{ anticipo_pct }} % por adelantado.</p>
+        <div class="alert info">{{ icon('i-shield') }}<p>Este sitio no cobra en línea ni pide datos de tarjeta.</p></div>
+      {% elif tema == 'garantias' %}
+        <p>Las refacciones tienen la garantía que otorga cada fabricante. Las condiciones y plazos dependen de la marca y del tipo de pieza.</p>
+        <p>Para hacer válida una garantía o pedir un cambio, conserva tu comprobante y <a href="{{ url_for('contacto') }}">contáctanos</a> con tu folio. Revisamos cada caso contigo.</p>
+        <p>Para evitar devoluciones, confirma el número de parte o pregunta a un asesor antes de comprar.</p>
+      {% elif tema == 'preguntas' %}
+        <p><strong>¿Las existencias son reales?</strong> Sí. Se consultan al momento con nuestro inventario.</p>
+        <p><strong>¿Qué significa «según el fabricante»?</strong> Que la aplicación publicada por el fabricante menciona tu modelo y año. «Verificado» significa que además lo revisó un asesor.</p>
+        <p><strong>¿Por qué algunas piezas no tienen precio?</strong> Su precio se confirma con un asesor. Solicita una cotización y te respondemos.</p>
+        <p><strong>¿Necesito cuenta?</strong> No. Puedes comprar como invitado y seguir tu pedido con el folio.</p>
+      {% elif tema == 'privacidad' %}
+        <p>{{ biz.nombre }} usa los datos que nos das (nombre, teléfono, correo, dirección y datos de facturación) solo para atender tus pedidos, cotizaciones y mensajes.</p>
+        <p>No vendemos ni compartimos tus datos con terceros para publicidad. Para consultar, corregir o borrar tus datos, <a href="{{ url_for('contacto') }}">escríbenos</a>.</p>
+        <p>El sitio guarda en tu navegador tu carrito y tu vehículo elegido para recordarlos en tu próxima visita.</p>
+        <div class="alert warn">{{ icon('i-info') }}<p>Texto base: el negocio debe revisarlo y completarlo con sus datos legales antes de publicar.</p></div>
+      {% elif tema == 'terminos' %}
+        <p>Los precios se muestran en pesos mexicanos con IVA incluido y pueden cambiar sin previo aviso. Un pedido queda firme cuando lo confirmamos.</p>
+        <p>Si una pieza no está disponible o cambia su precio, te avisamos antes de cobrar y puedes cancelar sin costo.</p>
+        <p>Las imágenes son de referencia; confirma siempre con el número de parte.</p>
+        <div class="alert warn">{{ icon('i-info') }}<p>Texto base: el negocio debe revisarlo y completarlo antes de publicar.</p></div>
+      {% endif %}
+      </div>
+    </article>
+  </div>
+</div>
+{% endblock %}

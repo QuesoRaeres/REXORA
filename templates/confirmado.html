@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon with context %}
+{% block title %}{{ 'Correo confirmado' if ok else 'Enlace vencido' }}{% endblock %}
+{% block content %}
+<div class="wrap narrow" style="padding:56px 16px">
+  <div class="alert {{ 'ok' if ok else 'error' }}">{{ icon('i-check' if ok else 'i-alert') }}
+    <p>{% if ok %}Listo, tu correo quedó confirmado.{% else %}Este enlace ya no sirve. Pide otro desde Mi cuenta.{% endif %}</p></div>
+  <p style="margin-top:18px"><a class="btn btn-primary" href="{{ url_for('cuenta') }}">Ir a mi cuenta</a></p>
+</div>
+{% endblock %}

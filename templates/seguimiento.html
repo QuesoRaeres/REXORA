@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon with context %}
+{% block title %}Mis pedidos{% endblock %}
+{% block content %}
+<div class="wrap narrow" style="padding-bottom:48px">
+  <nav class="crumbs" aria-label="Ruta"><a href="{{ url_for('inicio') }}">Inicio</a><span aria-hidden="true">/</span><span aria-current="page">Mis pedidos</span></nav>
+  <div class="cat-head"><div><h1>Mis pedidos</h1><p class="muted" style="margin-top:6px">Consulta el estado con tu folio y los últimos 4 dígitos de tu teléfono.</p></div></div>
+
+  {% if mios %}
+  <div class="panel">
+    <h2 style="font-size:17px;margin-bottom:8px">Pedidos hechos en este navegador</h2>
+    {% for m in mios %}
+    <a class="line" style="grid-template-columns:minmax(0,1fr) auto;text-decoration:none;color:inherit" href="{{ url_for('pedido', folio=m.folio) }}">
+      <div><strong class="mono">{{ m.folio }}</strong><div class="muted" style="font-size:13px">{{ m.creado[:10] }} · {{ money(m.total_cents) }}</div></div>
+      <span class="status st-{{ m.estado }}">{{ estados[m.estado][0] }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <form class="panel" method="post" action="{{ url_for('seguimiento') }}" data-once>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% if error %}<div class="alert error" style="margin-bottom:14px">{{ icon('i-alert') }}<p>{{ error }}</p></div>{% endif %}
+    <div class="form-grid">
+      <label class="field">Folio<input name="folio" required placeholder="W-000123" autocapitalize="characters" value="{{ folio }}" class="mono"></label>
+      <label class="field">Últimos 4 dígitos del teléfono<input name="telefono" required inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="off"></label>
+    </div>
+    <button class="btn btn-primary" type="submit" style="margin-top:16px">Consultar pedido</button>
+  </form>
+  {% if not cliente %}<p class="muted" style="margin-top:14px;text-align:center">¿Tienes cuenta? <a href="{{ url_for('cuenta') }}">Entra</a> para ver todos tus pedidos y cotizaciones.</p>{% endif %}
+</div>
+{% endblock %}

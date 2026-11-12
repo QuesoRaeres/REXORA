@@ -1,0 +1,10 @@
+{% extends 'interno/_panel.html' %}
+{% block panel %}
+<div class="table-scroll"><table class="data">
+  <thead><tr><th>Folio</th><th>Fecha</th><th>Cliente</th><th>Pieza</th><th>Vehículo</th><th>No. parte</th><th>Foto</th><th>Estado</th></tr></thead>
+  <tbody>{% for q in cotizaciones %}<tr>
+    <td><a class="mono" href="{{ url_for('staff_quote', folio=q.folio) }}">{{ q.folio }}</a></td><td>{{ q.creado[:10] }}</td>
+    <td>{{ q.nombre }}<div class="muted mono" style="font-size:12px">{{ q.telefono }}</div></td><td>{{ q.pieza }}</td><td>{{ q.vehiculo }}</td>
+    <td class="mono">{{ q.numero_parte }}</td><td>{{ 'Sí' if q.con_foto else '—' }}</td><td>{{ estados_cot.get(q.estado, q.estado) }}</td></tr>
+  {% else %}<tr><td colspan="8" class="muted">Sin cotizaciones.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

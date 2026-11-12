@@ -1,0 +1,161 @@
+{% from '_macros.html' import icon, part with context %}<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block title %}Refacciones para tu vehículo{% endblock %} · {{ biz.nombre }}</title>
+<meta name="description" content="{% block description %}Refacciones automotrices con compatibilidad revisada, existencias en tiempo real y asesoría. Busca por vehículo, número de parte o nombre.{% endblock %}">
+<meta name="theme-color" content="#16191C">
+<link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+{% if fuentes_google %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,600;112,700&family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500;600;700&display=swap">
+{% endif %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/rexora.css') }}">
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body data-csrf="{{ csrf }}">
+{% include '_iconos.svg' %}
+{% include '_partes.svg' %}
+<a class="skip" href="#contenido">Ir al contenido</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="logo" href="{{ url_for('inicio') }}" aria-label="{{ biz.nombre }}, inicio">{{ biz.nombre|upper }}<b>.</b></a>
+    <form class="head-search" action="{{ url_for('catalogo') }}" method="get" role="search" data-search>
+      <label class="searchbox">
+        {{ icon('i-search') }}
+        <span class="sr-only">Buscar refacciones</span>
+        <input type="search" name="q" value="{{ q or '' }}" placeholder="Pieza, número de parte, marca o vehículo" autocomplete="off" spellcheck="false" enterkeyhint="search"
+               role="combobox" aria-expanded="false" aria-controls="sug-head" aria-autocomplete="list" data-suggest>
+        <kbd aria-hidden="true">/</kbd>
+      </label>
+      <div class="suggest" id="sug-head" role="listbox" hidden></div>
+    </form>
+    <div class="head-actions">
+      <button type="button" class="vehicle-chip desk-only {% if not vehiculo %}is-empty{% endif %}" data-open-vehicle aria-label="Mi vehículo">
+        {{ icon('i-car') }}<span data-vehicle-label>{{ vehiculo_texto or 'Elige tu vehículo' }}</span>
+      </button>
+      <a class="head-link desk-only" href="{{ url_for('cuenta') }}">{{ icon('i-user') }}<span>{% if cliente %}{{ cliente.nombre.split(' ')[0] }}{% else %}Entrar{% endif %}</span></a>
+      <button type="button" class="head-link" data-open-cart aria-label="Abrir carrito">{{ icon('i-cart') }}<span class="cart-count" data-n="0" aria-live="polite"><span data-cart-count>0</span></span></button>
+    </div>
+  </div>
+  <div class="wrap mobile-only mobile-search">
+    <form class="head-search" style="display:block;flex:1" action="{{ url_for('catalogo') }}" method="get" role="search" data-search>
+      <label class="searchbox">
+        {{ icon('i-search') }}<span class="sr-only">Buscar refacciones</span>
+        <input type="search" name="q" value="{{ q or '' }}" placeholder="Pieza, número o vehículo" autocomplete="off" spellcheck="false" enterkeyhint="search"
+               role="combobox" aria-expanded="false" aria-controls="sug-mob" aria-autocomplete="list" data-suggest>
+      </label>
+      <div class="suggest" id="sug-mob" role="listbox" hidden></div>
+    </form>
+  </div>
+  <nav class="cat-nav" aria-label="Categorías">
+    <div class="wrap">
+      <ul>
+        {% for c in categories %}<li><a href="{{ url_for('catalogo', cat=c.slug) }}" {% if cat == c.slug %}aria-current="page"{% endif %}>{{ c.nombre }}</a></li>{% endfor %}
+        <li><a href="{{ url_for('marcas') }}">Marcas</a></li>
+        <li><a href="{{ url_for('cotizar') }}">Cotizar</a></li>
+        <li><a href="{{ url_for('seguimiento') }}">Mis pedidos</a></li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<main id="contenido">
+{% block content %}{% endblock %}
+</main>
+{% if biz.whatsapp_url and not request.path.startswith('/interno') and request.endpoint not in ('compra',) %}
+<a class="help-fab" href="{{ wa_link('Hola, necesito ayuda para encontrar una refacción.') }}" target="_blank" rel="noopener" aria-label="¿Te ayudamos? Escríbenos por WhatsApp">{{ icon('i-wa') }}<span>¿Te ayudamos?</span></a>
+{% endif %}
+
+<footer class="site-foot">
+  <div class="wrap foot-grid">
+    <div>
+      <a class="logo" href="{{ url_for('inicio') }}">{{ biz.nombre|upper }}<b>.</b></a>
+      <p style="margin-top:12px;max-width:34ch">Refacciones automotrices con compatibilidad revisada y existencias en tiempo real.</p>
+      <ul style="margin-top:14px">
+        {% if biz.telefono %}<li><a href="tel:{{ biz.telefono }}">{{ biz.telefono }}</a></li>{% endif %}
+        {% if biz.whatsapp_url %}<li><a href="{{ biz.whatsapp_url }}" rel="noopener" target="_blank">WhatsApp</a></li>{% endif %}
+        {% if biz.correo %}<li><a href="mailto:{{ biz.correo }}">{{ biz.correo }}</a></li>{% endif %}
+        {% if biz.direccion %}<li>{{ biz.direccion }}</li>{% endif %}
+      </ul>
+    </div>
+    <div>
+      <h4>Tienda</h4>
+      <ul>{% for c in categories[:6] %}<li><a href="{{ url_for('catalogo', cat=c.slug) }}">{{ c.nombre }}</a></li>{% endfor %}<li><a href="{{ url_for('marcas') }}">Marcas</a></li></ul>
+    </div>
+    <div>
+      <h4>Ayuda</h4>
+      <ul>
+        <li><a href="{{ url_for('ayuda', tema='como-comprar') }}">Cómo comprar</a></li>
+        <li><a href="{{ url_for('ayuda', tema='envios') }}">Entregas y recolección</a></li>
+        <li><a href="{{ url_for('ayuda', tema='pagos') }}">Formas de pago</a></li>
+        <li><a href="{{ url_for('ayuda', tema='garantias') }}">Garantías y devoluciones</a></li>
+        <li><a href="{{ url_for('ayuda', tema='preguntas') }}">Preguntas frecuentes</a></li>
+        <li><a href="{{ url_for('seguimiento') }}">Seguimiento de pedido</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Empresa</h4>
+      <ul>
+        <li><a href="{{ url_for('contacto') }}">Contacto y horarios</a></li>
+        <li><a href="{{ url_for('cotizar') }}">Solicitar cotización</a></li>
+        <li><a href="{{ url_for('ayuda', tema='privacidad') }}">Aviso de privacidad</a></li>
+        <li><a href="{{ url_for('ayuda', tema='terminos') }}">Términos y condiciones</a></li>
+      </ul>
+      {% if biz.horario %}<h4 style="margin-top:18px">Horario</h4><ul>{% for d, h in biz.horario %}<li>{{ d }}: {{ h }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+  </div>
+  <div class="wrap foot-bottom">
+    <span>© {{ anio_actual }} {{ biz.nombre }}. Precios en pesos mexicanos con IVA incluido.</span>
+    <span>Existencias conectadas en tiempo real con nuestro inventario.</span>
+  </div>
+</footer>
+
+<nav class="tabbar" aria-label="Navegación principal">
+  <a href="{{ url_for('inicio') }}">{{ icon('i-home') }}Inicio</a>
+  <a href="{{ url_for('catalogo') }}" data-focus-search>{{ icon('i-search') }}Buscar</a>
+  <button type="button" data-open-vehicle>{{ icon('i-car') }}Vehículo</button>
+  <a href="{{ url_for('seguimiento') }}">{{ icon('i-box') }}Pedidos</a>
+  <button type="button" data-open-cart>{{ icon('i-cart') }}Carrito<span class="cart-count" data-n="0"><span data-cart-count>0</span></span></button>
+</nav>
+
+<div class="scrim" data-scrim></div>
+<aside class="drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title" aria-hidden="true" inert>
+  <header><h2 id="cart-title" style="font-size:19px">Tu carrito</h2><button class="icon-btn" type="button" data-close-cart aria-label="Cerrar carrito">{{ icon('i-x') }}</button></header>
+  <div class="content" data-cart-lines><p class="muted" style="padding:20px 0">Cargando…</p></div>
+  <footer data-cart-foot hidden>
+    <div class="sum-row"><span>Subtotal</span><span data-sum="subtotal"></span></div>
+    <div class="sum-row total"><span>Total con IVA</span><span data-sum="total"></span></div>
+    <div class="sum-row deposit" data-deposit-row hidden><span>Anticipo para piezas sobre pedido</span><span data-sum="anticipo"></span></div>
+    <a class="btn btn-primary btn-block" href="{{ url_for('compra') }}" style="height:48px">Continuar compra</a>
+    <a class="btn btn-ghost btn-block" href="{{ url_for('carrito') }}">Ver carrito completo</a>
+  </footer>
+</aside>
+
+<dialog class="modal" id="vehicle-modal" aria-labelledby="veh-title">
+  <div class="m-head"><h2 id="veh-title" style="font-size:20px">¿Para qué vehículo buscas?</h2><button class="icon-btn" type="button" data-close-modal aria-label="Cerrar">{{ icon('i-x') }}</button></div>
+  <div class="m-body">
+    <p class="muted" style="font-size:14px">Lo usamos para decirte si cada pieza le queda. Se guarda solo en este navegador.</p>
+    <form data-vehicle-form style="margin-top:14px;display:grid;gap:10px">
+      <div class="form-grid">
+        <label class="field">Marca<span class="select"><select name="marca" data-v="marca" required><option value="">Elige marca</option></select></span></label>
+        <label class="field">Modelo<span class="select"><select name="modelo" data-v="modelo" disabled required><option value="">Elige modelo</option></select></span></label>
+        <label class="field">Año<span class="select"><select name="anio" data-v="anio" disabled><option value="">Año</option></select></span></label>
+        <label class="field">Motor <span class="hint">opcional</span><span class="select"><select name="motor" data-v="motor" disabled><option value="">Motor</option></select></span></label>
+      </div>
+      <button class="btn btn-primary" type="submit">Usar este vehículo</button>
+    </form>
+    <div data-garage style="margin-top:18px" hidden>
+      <h3 style="font-size:14px" class="eyebrow">Tus vehículos</h3>
+      <div data-garage-list style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"></div>
+    </div>
+  </div>
+</dialog>
+
+<div class="toaster" data-toaster aria-live="polite"></div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

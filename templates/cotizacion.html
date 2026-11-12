@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon with context %}
+{% block title %}Cotización {{ q.folio }}{% endblock %}
+{% block content %}
+<div class="wrap narrow" style="padding-bottom:48px">
+  <nav class="crumbs" aria-label="Ruta"><a href="{{ url_for('cuenta') }}">Mi cuenta</a><span aria-hidden="true">/</span><span aria-current="page">{{ q.folio }}</span></nav>
+  <div class="cat-head"><div><p class="eyebrow">Cotización</p><h1 class="mono" style="margin-top:6px">{{ q.folio }}</h1></div>
+    <span class="status {{ 'st-listo' if q.estado == 'respondida' else 'st-recibido' }}">{{ estados_cot.get(q.estado, q.estado) }}</span></div>
+  <div class="panel">
+    <div class="table-scroll"><table class="data"><tbody>
+      <tr><th scope="row">Pieza</th><td>{{ q.pieza }}</td></tr>
+      {% if q.vehiculo %}<tr><th scope="row">Vehículo</th><td>{{ q.vehiculo }}</td></tr>{% endif %}
+      {% if q.numero_parte %}<tr><th scope="row">No. de parte</th><td class="mono">{{ q.numero_parte }}</td></tr>{% endif %}
+      <tr><th scope="row">Cantidad</th><td>{{ q.cantidad }}</td></tr>
+      <tr><th scope="row">Enviada</th><td>{{ q.creado[:10] }}</td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="panel">
+    <h2 style="font-size:19px;margin-bottom:8px">Respuesta</h2>
+    {% if q.respuesta or q.precio_cents %}
+    {% if q.precio_cents %}<p class="price" style="font-size:26px">{{ money(q.precio_cents) }}<small>IVA incluido</small></p>{% endif %}
+    {% if q.vigencia %}<p class="muted">Precio válido hasta {{ q.vigencia }}.</p>{% endif %}
+    {% if q.respuesta %}<p style="margin-top:10px;white-space:pre-line">{{ q.respuesta }}</p>{% endif %}
+    {% if biz.whatsapp_url %}<a class="btn btn-primary" style="margin-top:14px" href="{{ wa_link('Hola, acepto la cotización ' ~ q.folio) }}" target="_blank" rel="noopener">{{ icon('i-wa') }}Confirmar por WhatsApp</a>{% endif %}
+    {% else %}<p class="muted">Un asesor está revisando tu solicitud.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

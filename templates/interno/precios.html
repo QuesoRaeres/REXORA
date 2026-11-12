@@ -1,0 +1,24 @@
+{% extends 'interno/_panel.html' %}
+{% block panel %}
+<div class="panel" style="max-width:820px">
+  <h2 style="font-size:19px;margin-bottom:8px">Precios al momento con proveedores</h2>
+  {% if estado == 'lista' %}
+  <div class="alert ok"><p>Conectada. La web entra a REXORA como <strong>{{ usuario }}</strong> y pide consultas en prioridad baja (las de mostrador van primero).</p></div>
+  {% elif estado == 'no_entra' %}
+  <div class="alert error"><p>Está encendida, pero no pudo entrar a REXORA ({{ url }}) con el usuario <strong>{{ usuario }}</strong>. Revisa que REXORA esté abierto, el usuario esté activo y la contraseña en <span class="mono">config.json</span>.</p></div>
+  {% else %}
+  <div class="alert info"><p>Apagada. Los clientes solo ven precios de consultas que ya se hicieron desde REXORA.</p></div>
+  {% endif %}
+  <p class="muted" style="margin-top:12px">Para encenderla:</p>
+  <ol class="muted" style="margin:6px 0 0 18px;display:grid;gap:4px">
+    <li>En REXORA → Usuarios, crea un usuario para la tienda en línea con permiso <strong>solo</strong> en «Catálogos y tiendas» (todo lo demás en «Ninguno»).</li>
+    <li>En <span class="mono">config.json</span> de REXORA Web, en <span class="mono">"consulta_proveedores"</span>: <span class="mono">"habilitada": true</span>, el usuario y su contraseña.</li>
+    <li>Reinicia REXORA Web y vuelve a esta pantalla.</li>
+  </ol>
+  <p style="margin-top:12px">Última hora: <strong>{{ hora }}</strong> de {{ por_hora }} consultas permitidas · máximo {{ por_cliente }} por visitante.</p>
+</div>
+<div class="table-scroll"><table class="data">
+  <thead><tr><th>Número de parte</th><th>Pedidos</th><th>Aceptados por REXORA</th><th>Último</th></tr></thead>
+  <tbody>{% for c in consultas %}<tr><td class="mono">{{ c.codigo }}</td><td>{{ c.n }}</td><td>{{ c.ok }}</td><td>{{ c.ultimo }}</td></tr>
+  {% else %}<tr><td colspan="4" class="muted">Aún no hay consultas desde la web.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

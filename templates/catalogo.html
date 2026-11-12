@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, part, part_icon with context %}
+{% block title %}{% if q %}«{{ q }}»{% elif categoria %}{{ categoria.nombre }}{% else %}Refacciones{% endif %}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <nav class="crumbs" aria-label="Ruta">
+    <a href="{{ url_for('inicio') }}">Inicio</a><span aria-hidden="true">/</span>
+    {% if categoria %}<a href="{{ url_for('catalogo') }}">Refacciones</a><span aria-hidden="true">/</span><span aria-current="page">{{ categoria.nombre }}</span>
+    {% else %}<span aria-current="page">{% if q %}Búsqueda{% else %}Refacciones{% endif %}</span>{% endif %}
+  </nav>
+
+  <div class="cat-head">
+    <div>
+      <h1>{% if q %}Resultados para «{{ q }}»{% elif categoria %}{{ categoria.nombre }}{% else %}Todas las refacciones{% endif %}</h1>
+      {% if q and (interp.correcciones or interp.vehiculo or interp.categoria or interp.pieza or interp.fabricante or interp.codigos) %}
+      <div class="interp" aria-label="Cómo entendimos tu búsqueda">
+        <span>Entendimos:</span>
+        {% if interp.vehiculo and interp.vehiculo.marca %}<span class="chip">{{ icon('i-car') }}{{ vehiculo_busqueda_texto }}</span>{% endif %}
+        {% if interp.pieza %}<span class="chip">Pieza: {{ interp.pieza|title }}</span>{% endif %}
+        {% if interp.categoria %}<span class="chip">Categoría: {{ categories|selectattr('slug','equalto',interp.categoria)|map(attribute='nombre')|first }}</span>{% endif %}
+        {% if interp.fabricante %}<span class="chip">Marca: {{ interp.fabricante }}</span>{% endif %}
+        {% for c in interp.codigos %}<span class="chip mono">{{ c }}</span>{% endfor %}
+        {% for a, b in interp.correcciones %}<span class="chip">«{{ a|lower }}» → {{ b|lower }}</span>{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    {% if vehiculo %}
+    <div class="compat sin_vehiculo" style="padding:10px 14px;align-items:center">
+      {{ icon('i-car') }}<div><strong style="font-size:14px">{{ vehiculo_texto }}</strong><p style="margin:0">Marcamos qué piezas le quedan.</p></div>
+      <button class="btn btn-ghost btn-sm" type="button" data-open-vehicle>Cambiar</button>
+    </div>
+    {% else %}
+    <button class="btn btn-secondary" type="button" data-open-vehicle>{{ icon('i-car') }}Elige tu vehículo</button>
+    {% endif %}
+  </div>
+
+  <div class="layout">
+    <form class="filters" data-filters action="{{ request.path }}" method="get" aria-label="Filtros">
+      <div class="sheet-head"><h2 style="font-size:19px">Filtros</h2><button class="icon-btn" type="button" data-close-filters aria-label="Cerrar filtros">{{ icon('i-x') }}</button></div>
+      {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+      <input type="hidden" name="orden" value="{{ orden }}">
+
+      {% if not cat %}
+      <fieldset>
+        <legend>Categoría</legend>
+        {% for c in categories %}{% set n = facetas.categorias.get(c.slug, 0) %}
+        {% if n %}<a class="opt" style="text-decoration:none;color:inherit" href="{{ url_for('catalogo', cat=c.slug, q=q or None) }}">{{ c.nombre }}<em>{{ n }}</em></a>{% endif %}
+        {% endfor %}
+      </fieldset>
+      {% endif %}
+
+      <fieldset>
+        <legend>Disponibilidad</legend>
+        <label class="opt"><input type="radio" name="disp" value="" {% if not disp %}checked{% endif %}>Todas</label>
+        <label class="opt {% if not facetas.tienda %}zero{% endif %}"><input type="radio" name="disp" value="tienda" {% if disp == 'tienda' %}checked{% endif %}>En tienda<em>{{ facetas.tienda }}</em></label>
+        <label class="opt {% if not facetas.pedido %}zero{% endif %}"><input type="radio" name="disp" value="pedido" {% if disp == 'pedido' %}checked{% endif %}>Sobre pedido<em>{{ facetas.pedido }}</em></label>
+      </fieldset>
+
+      {% if vehiculo_busqueda and vehiculo_busqueda.modelo %}
+      <fieldset>
+        <legend>Compatibilidad</legend>
+        <label class="opt {% if not facetas.verificadas %}zero{% endif %}"><input type="checkbox" name="compat" value="verificadas" {% if compat == 'verificadas' %}checked{% endif %}>Solo verificadas<em>{{ facetas.verificadas }}</em></label>
+        {% if not q %}<label class="opt"><input type="checkbox" name="compat" value="todas" {% if compat == 'todas' %}checked{% endif %}>Mostrar también las que no son para mi vehículo</label>{% endif %}
+      </fieldset>
+      {% endif %}
+
+      {% if facetas.marcas %}
+      <fieldset>
+        <legend>Marca</legend>
+        {% for m, n in facetas.marcas %}
+        <label class="opt"><input type="checkbox" name="marca" value="{{ m }}" {% if m in marcas_sel %}checked{% endif %}>{{ m }}<em>{{ n }}</em></label>
+        {% endfor %}
+      </fieldset>
+      {% endif %}
+
+      <fieldset>
+        <legend>Precio (MXN)</legend>
+        <div class="range">
+          <label class="sr-only" for="pmin">Mínimo</label><input id="pmin" type="number" name="min" min="0" step="1" inputmode="numeric" placeholder="Mín." value="{{ pmin }}" data-price>
+          <span aria-hidden="true">–</span>
+          <label class="sr-only" for="pmax">Máximo</label><input id="pmax" type="number" name="max" min="0" step="1" inputmode="numeric" placeholder="Máx." value="{{ pmax }}" data-price>
+        </div>
+        <button class="btn btn-secondary btn-sm" type="submit" style="margin-top:8px">Aplicar precio</button>
+        <p class="note" style="margin-top:6px;font-size:12.5px">Las piezas sin precio publicado no entran en este filtro.</p>
+      </fieldset>
+
+      <div class="sheet-foot"><button class="btn btn-primary btn-block" type="button" data-close-filters>Ver resultados</button></div>
+    </form>
+
+    <div id="results" aria-live="polite">
+      {% include '_resultados.html' %}
+    </div>
+  </div>
+</div>
+{% endblock %}

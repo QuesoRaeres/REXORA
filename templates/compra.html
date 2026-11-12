@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, err with context %}
+{% block title %}Finalizar compra{% endblock %}
+{% block content %}
+<div class="wrap">
+  <nav class="crumbs" aria-label="Ruta"><a href="{{ url_for('carrito') }}">Carrito</a><span aria-hidden="true">/</span><span aria-current="page">Compra</span></nav>
+  <div class="cat-head"><h1>Finalizar compra</h1>{% if not cliente %}<p class="muted">¿Tienes cuenta? <a href="{{ url_for('cuenta', siguiente='/compra') }}">Entra</a> para guardar tus pedidos. No es obligatorio.</p>{% endif %}</div>
+
+  <div class="empty" data-checkout-empty hidden style="grid-template-columns:1fr;margin-bottom:40px">
+    <div><h2>No hay piezas con precio en tu carrito</h2><p>Agrega refacciones con precio publicado, o solicita una cotización para las demás.</p>
+      <div class="actions"><a class="btn btn-primary" href="{{ url_for('catalogo') }}">Ver refacciones</a><a class="btn btn-secondary" href="{{ url_for('cotizar') }}">Solicitar cotización</a></div></div>
+  </div>
+
+  <div class="cart-layout">
+    <form class="panel" method="post" action="{{ url_for('compra_enviar') }}" data-checkout novalidate>
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="clave" value="{{ clave }}">
+      <input type="hidden" name="items" value="">
+      {% if errores.get('items') %}<div class="alert error" style="margin-bottom:16px">{{ icon('i-alert') }}<p>{{ errores['items'] }}</p></div>{% endif %}
+      <ol class="stepper" data-stepper style="padding:0">
+        <li class="current">1. Tus datos</li><li>2. Entrega</li><li>3. Pago</li><li>4. Confirmar</li>
+      </ol>
+
+      <fieldset class="checkout-step" style="border:0;padding:0;margin:0">
+        <legend class="sr-only">Tus datos</legend>
+        <div class="form-grid">
+          <label class="field full">Nombre completo<input name="nombre" autocomplete="name" required minlength="3" value="{{ datos.get('nombre', '') }}" data-msg="Escribe tu nombre.">{{ err(errores, 'nombre') }}</label>
+          <label class="field">Teléfono celular <span class="hint">10 dígitos</span><input name="telefono" type="tel" inputmode="numeric" autocomplete="tel-national" required pattern="[\d\s\-]{10,14}" value="{{ datos.get('telefono', '') }}" data-msg="Escribe 10 dígitos.">{{ err(errores, 'telefono') }}</label>
+          <label class="field">Correo <span class="hint">opcional</span><input name="correo" type="email" autocomplete="email" value="{{ datos.get('correo', '') }}" data-msg="Revisa el correo.">{{ err(errores, 'correo') }}</label>
+          <div class="full" style="display:grid;gap:8px">
+            <label class="check"><input type="checkbox" name="avisos_whatsapp" value="1" {% if datos.get('avisos_whatsapp') in ('1', 1) %}checked{% endif %}>Avísame por WhatsApp cuando cambie mi pedido</label>
+            <label class="check"><input type="checkbox" name="avisos_correo" value="1" {% if datos.get('avisos_correo') in ('1', 1) %}checked{% endif %}>Avísame por correo</label>
+          </div>
+        </div>
+        <div class="step-actions"><a class="btn btn-ghost" href="{{ url_for('carrito') }}">Volver al carrito</a><button class="btn btn-primary" type="button" data-next>Continuar</button></div>
+      </fieldset>
+
+      <fieldset class="checkout-step" style="border:0;padding:0;margin:0" hidden>
+        <legend class="sr-only">Entrega</legend>
+        <div class="choice">
+          {% if entrega.recoger_en_tienda %}
+          <label><input type="radio" name="entrega" value="tienda" required {% if datos.get('entrega', 'tienda') == 'tienda' %}checked{% endif %} data-msg="Elige cómo recibir tu pedido.">
+            <div><strong>Recoger en tienda</strong><span>Sin costo.{% if biz.direccion %} {{ biz.direccion }}.{% endif %} Te avisamos cuando esté listo.</span></div></label>
+          {% endif %}
+          {% if entrega.local and entrega.local.habilitada %}
+          <label><input type="radio" name="entrega" value="local" required {% if datos.get('entrega') == 'local' %}checked{% endif %}>
+            <div><strong>Entrega local</strong><span>{{ entrega.local.texto or 'Entregamos en la zona.' }}{% if entrega.local.costo_cents %} Costo: {{ money(entrega.local.costo_cents) }}.{% endif %}</span></div></label>
+          {% endif %}
+        </div>
+        {{ err(errores, 'entrega') }}
+        <div class="form-grid" data-show-if="entrega=local" style="margin-top:14px" hidden>
+          <label class="field full">Dirección de entrega<input name="direccion" autocomplete="street-address" required minlength="8" value="{{ datos.get('direccion', '') }}" data-msg="Escribe la dirección de entrega.">{{ err(errores, 'direccion') }}</label>
+          <label class="field">Código postal<input name="cp" inputmode="numeric" autocomplete="postal-code" required pattern="\d{5}" value="{{ datos.get('cp', '') }}" data-msg="Escribe 5 dígitos.">{{ err(errores, 'cp') }}</label>
+        </div>
+        <label class="field" style="margin-top:14px">Notas para el pedido <span class="hint">opcional</span><textarea name="notas" maxlength="500" placeholder="Ej. versión del vehículo, horario para recoger">{{ datos.get('notas', '') }}</textarea></label>
+        <div class="step-actions"><button class="btn btn-ghost" type="button" data-prev>Atrás</button><button class="btn btn-primary" type="button" data-next>Continuar</button></div>
+      </fieldset>
+
+      <fieldset class="checkout-step" style="border:0;padding:0;margin:0" hidden>
+        <legend class="sr-only">Pago</legend>
+        <div class="choice">
+          {% if pago.en_tienda %}
+          <label><input type="radio" name="pago" value="tienda" required {% if datos.get('pago', 'tienda') == 'tienda' %}checked{% endif %} data-msg="Elige una forma de pago.">
+            <div><strong>Pago en tienda</strong><span>Pagas al recoger. Las piezas sobre pedido requieren anticipo del {{ anticipo_pct }} %.</span></div></label>
+          {% endif %}
+          {% if pago.transferencia and pago.transferencia.habilitada %}
+          <label><input type="radio" name="pago" value="transferencia" required {% if datos.get('pago') == 'transferencia' %}checked{% endif %}>
+            <div><strong>Transferencia bancaria</strong><span>Te mostramos los datos al confirmar. Tu pedido se aparta al recibir el comprobante.</span></div></label>
+          {% endif %}
+        </div>
+        {{ err(errores, 'pago') }}
+        <p class="note" style="margin-top:10px">{{ icon('i-shield') }} No cobramos en línea: no pedimos datos de tarjeta en este sitio.</p>
+        <label class="check" style="margin-top:16px"><input type="checkbox" name="factura" value="1" {% if datos.get('factura') == '1' %}checked{% endif %} id="factura">Necesito factura</label>
+        <div class="form-grid" data-show-if-check="factura" style="margin-top:12px" {% if datos.get('factura') != '1' %}hidden{% endif %}>
+          <label class="field">RFC<input name="rfc" autocapitalize="characters" maxlength="13" pattern="[A-Za-zÑñ&]{3,4}\d{6}[A-Za-z0-9]{3}" value="{{ datos.get('rfc', '') }}" data-msg="Revisa el RFC (12 o 13 caracteres).">{{ err(errores, 'rfc') }}</label>
+          <label class="field">Razón social<input name="razon_social" value="{{ datos.get('razon_social', '') }}" data-msg="Escribe la razón social.">{{ err(errores, 'razon_social') }}</label>
+          <label class="field">Régimen fiscal<input name="regimen" value="{{ datos.get('regimen', '') }}"></label>
+          <label class="field">C.P. fiscal<input name="cp_fiscal" inputmode="numeric" pattern="\d{5}" value="{{ datos.get('cp_fiscal', '') }}" data-msg="Escribe 5 dígitos.">{{ err(errores, 'cp_fiscal') }}</label>
+          <label class="field full">Uso de CFDI<input name="uso_cfdi" value="{{ datos.get('uso_cfdi', '') }}" placeholder="Ej. G03 Gastos en general"></label>
+        </div>
+        <div class="step-actions"><button class="btn btn-ghost" type="button" data-prev>Atrás</button><button class="btn btn-primary" type="button" data-next>Revisar pedido</button></div>
+      </fieldset>
+
+      <fieldset class="checkout-step" style="border:0;padding:0;margin:0" hidden>
+        <legend class="sr-only">Confirmar</legend>
+        <div class="alert info">{{ icon('i-info') }}<p>Al enviar, revisamos precios, existencias y compatibilidad y te confirmamos. Si algo cambia, te avisamos antes de cobrar.</p></div>
+        <label class="check" style="margin-top:16px"><input type="checkbox" name="terminos" value="1" required data-msg="Acepta los términos para continuar.">
+          <span>Acepto los <a href="{{ url_for('ayuda', tema='terminos') }}" target="_blank">términos</a> y el <a href="{{ url_for('ayuda', tema='privacidad') }}" target="_blank">aviso de privacidad</a>.</span></label>
+        {{ err(errores, 'terminos') }}
+        <div class="step-actions"><button class="btn btn-ghost" type="button" data-prev>Atrás</button><button class="btn btn-primary" type="submit" style="height:48px"><span class="lbl">Enviar pedido</span></button></div>
+      </fieldset>
+    </form>
+
+    <aside class="panel summary" data-checkout-summary>
+      <h2 style="font-size:19px;margin-bottom:12px">Tu pedido</h2>
+      <div data-checkout-lines><p class="muted">Cargando…</p></div>
+      <div class="sum-row" style="border-top:1px solid var(--line);margin-top:8px;padding-top:10px"><span>Subtotal</span><span data-sum="subtotal"></span></div>
+      <div class="sum-row" data-ship-row hidden><span>Entrega</span><span data-sum="envio"></span></div>
+      <div class="sum-row total"><span>Total con IVA</span><span data-sum="total"></span></div>
+      <div class="sum-row deposit" data-deposit-row hidden><span>Anticipo sobre pedido</span><span data-sum="anticipo"></span></div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

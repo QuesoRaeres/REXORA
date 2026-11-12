@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Marcas{% endblock %}
+{% block content %}
+<div class="wrap" style="padding-bottom:48px">
+  <nav class="crumbs" aria-label="Ruta"><a href="{{ url_for('inicio') }}">Inicio</a><span aria-hidden="true">/</span><span aria-current="page">Marcas</span></nav>
+  <div class="cat-head"><div><h1>Marcas que manejamos</h1><p class="muted" style="margin-top:6px">Fabricantes de las refacciones publicadas en la tienda.</p></div></div>
+  <div class="brands">
+    {% for m, n in marcas if m %}<a class="brand-pill" href="{{ url_for('catalogo', marca=m) }}">{{ m }}<span class="muted" style="font:500 12px var(--f-ui);margin-left:10px;letter-spacing:0">{{ n }}</span></a>{% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, part, card, part_icon with context %}
+{% block title %}Refacciones para tu vehículo{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">Refacciones automotrices</p>
+      <h1 style="margin-top:10px">¿Qué necesita tu vehículo?</h1>
+      <p class="lede">Busca como lo pedirías en el mostrador: por pieza, número de parte, marca o vehículo. Te decimos si le queda, cuánto cuesta y si está en tienda.</p>
+
+      <div class="finder" data-finder>
+        <div class="finder-tabs" role="tablist" aria-label="Formas de buscar">
+          <button type="button" role="tab" id="t-universal" aria-controls="f-universal" aria-selected="true">Escribe la pieza</button>
+          <button type="button" role="tab" id="t-vehiculo" aria-controls="f-vehiculo" aria-selected="false" tabindex="-1">Elige tu vehículo</button>
+        </div>
+
+        <div class="finder-panel" id="f-universal" role="tabpanel" aria-labelledby="t-universal">
+          <form class="universal" action="{{ url_for('catalogo') }}" method="get" role="search" data-search>
+            <div class="field-wrap">
+              {{ icon('i-search') }}
+              <label class="sr-only" for="q-hero">Buscar</label>
+              <input id="q-hero" type="search" name="q" placeholder="Ej. balatas tsuru 2010, GP28M, kit clutch chevy" autocomplete="off" spellcheck="false" enterkeyhint="search"
+                     role="combobox" aria-expanded="false" aria-controls="sug-hero" aria-autocomplete="list" data-suggest>
+              <div class="suggest" id="sug-hero" role="listbox" hidden></div>
+            </div>
+            <button class="btn btn-primary" type="submit">Buscar</button>
+          </form>
+          <div class="examples">
+            <span>Prueba:</span>
+            <a class="chip" href="{{ url_for('catalogo', q='filtro de aceite jetta 2005') }}">filtro de aceite jetta 2005</a>
+            <a class="chip" href="{{ url_for('catalogo', q='kit clutch chevy') }}">kit clutch chevy</a>
+            <a class="chip" href="{{ url_for('catalogo', q='GP28M') }}">GP28M</a>
+            <a class="chip" href="{{ url_for('catalogo', q='luk') }}">luk</a>
+          </div>
+          <p class="finder-note">{{ icon('i-check') }}Escríbelo como sea: entiende «chevy», «vocho», «suspencion».</p>
+          <a class="photo-cta" href="{{ url_for('cotizar', modo='asesoria') }}">{{ icon('i-camera') }}<span>¿No sabes cómo se llama? <strong>Mándanos una foto de la pieza</strong> y te decimos.</span></a>
+        </div>
+
+        <div class="finder-panel" id="f-vehiculo" role="tabpanel" aria-labelledby="t-vehiculo" hidden>
+          <form class="picker" data-vehicle-form data-inline>
+            <label class="select"><span class="sr-only">Marca</span><select name="marca" data-v="marca" required><option value="">Marca</option></select></label>
+            <label class="select"><span class="sr-only">Modelo</span><select name="modelo" data-v="modelo" disabled required><option value="">Modelo</option></select></label>
+            <label class="select"><span class="sr-only">Año</span><select name="anio" data-v="anio" disabled><option value="">Año</option></select></label>
+            <label class="select"><span class="sr-only">Motor</span><select name="motor" data-v="motor" disabled><option value="">Motor</option></select></label>
+            <button class="btn btn-primary" type="submit">Ver piezas</button>
+          </form>
+          <p class="finder-help"><a href="{{ url_for('cotizar', modo='asesoria') }}">¿No sabes tu versión o motor? Te ayudamos</a></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="showcase-col">
+      <div class="showcase" data-showcase aria-roledescription="carrusel" aria-label="Refacciones más comunes">
+        <div class="ring"></div><div class="ring r2"></div>
+        <div class="stage">
+          {% set vitrina = [('p-disc','Discos de freno','frenos'),('p-pads','Balatas','frenos'),('p-shock','Amortiguadores','suspension'),('p-oilfilter','Filtros de aceite','filtros'),('p-plug','Bujías','encendido'),('p-clutch','Kits de clutch','embrague'),('p-waterpump','Bombas de agua','enfriamiento'),('p-belt','Bandas','motor')] %}
+          {% for ico, nombre, cat in vitrina %}
+          <div class="slide{% if loop.first %} on{% endif %}" data-slide data-name="{{ nombre }}" data-href="{{ url_for('catalogo', cat=cat) }}" aria-hidden="{{ 'false' if loop.first else 'true' }}">{{ part(ico) }}</div>
+          {% endfor %}
+        </div>
+        <span class="callout c1">{{ icon('i-shield') }}Compatibilidad revisada</span>
+        <span class="callout c2">{{ icon('i-box') }}Existencias en vivo</span>
+        <span class="callout c3">{{ icon('i-tag') }}No. de parte del fabricante</span>
+        <a class="tag" href="{{ url_for('catalogo', cat='frenos') }}" data-showcase-tag><span class="lbl">{{ vitrina[0][1] }}</span><i aria-hidden="true">→</i></a>
+      </div>
+      <div class="dots" role="group" aria-label="Elegir refacción">
+        {% for ico, nombre, cat in vitrina %}<button type="button" aria-label="{{ nombre }}" aria-current="{{ 'true' if loop.first else 'false' }}" data-dot="{{ loop.index0 }}">{{ part(ico) }}</button>{% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="trust" aria-label="Por qué comprar aquí">
+  <ul class="wrap">
+    <li>{{ icon('i-shield') }}Compatibilidad revisada por asesores</li>
+    <li>{{ icon('i-box') }}Existencias reales, al momento</li>
+    <li>{{ icon('i-chat') }}Asesoría {% if biz.whatsapp_url %}por WhatsApp{% else %}personalizada{% endif %}</li>
+    <li>{{ icon('i-tag') }}Precios con IVA incluido</li>
+  </ul>
+</section>
+
+{% if para_vehiculo %}
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><div><h2>Para tu {{ vehiculo_texto }}</h2><p>Piezas que el fabricante o nuestros asesores relacionan con tu vehículo.</p></div>
+      <a href="{{ url_for('catalogo') }}">Ver todas {{ icon('i-arrow') }}</a></div>
+    <div class="grid stagger">{% for p in para_vehiculo %}{{ card(p) }}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><div><h2>Categorías</h2><p>Las refacciones que más se piden en el mostrador.</p></div></div>
+    <div class="cat-grid">
+      {% for c in categories %}
+      <a class="cat-card animable" href="{{ url_for('catalogo', cat=c.slug) }}">
+        <span class="art">{{ part(part_icon(c.slug)) }}</span>
+        <strong>{{ c.nombre }}</strong>
+        <small>{% if conteos.get(c.slug) %}{{ conteos[c.slug] }} {{ 'pieza' if conteos[c.slug] == 1 else 'piezas' }}{% else %}Cotízala con nosotros{% endif %}</small>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if destacados %}
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><div><h2>Destacados</h2><p>{{ total }} refacciones publicadas con existencias en tiempo real.</p></div><a href="{{ url_for('catalogo') }}">Ver catálogo {{ icon('i-arrow') }}</a></div>
+    <div class="grid stagger">{% for p in destacados %}{{ card(p) }}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="wrap">
+    <div class="band animable">
+      <span class="art">{{ part('p-plug') }}</span>
+      <div><h2>¿No encuentras tu pieza?</h2><p>Cotízala con nosotros. Dinos qué necesitas y para qué vehículo; te respondemos en horario de atención.</p></div>
+      <div class="actions">
+        <a class="btn btn-primary" href="{{ url_for('cotizar') }}">Solicitar cotización</a>
+        {% if biz.whatsapp_url %}<a class="btn btn-secondary" href="{{ wa_link('Hola, busco una refacción: ') }}" target="_blank" rel="noopener">{{ icon('i-wa') }}WhatsApp</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><div><h2>Cómo funciona</h2></div><a href="{{ url_for('ayuda', tema='como-comprar') }}">Detalles {{ icon('i-arrow') }}</a></div>
+    <ol class="steps reveal" data-reveal style="padding:0;margin:0">
+      <li class="step"><span class="n">1</span><div><h3>Busca por tu vehículo</h3><p>O escribe el número de parte. Te mostramos solo lo que corresponde.</p></div></li>
+      <li class="step"><span class="n">2</span><div><h3>Confirma compatibilidad y precio</h3><p>Cada pieza dice si está verificada o según el fabricante, y si está en tienda.</p></div></li>
+      <li class="step"><span class="n">3</span><div><h3>Recoge o recibe</h3><p>Lo que está en tienda lo apartamos. Lo que es sobre pedido se consigue con un anticipo del {{ anticipo_pct }} %.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+{% if marcas %}
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><div><h2>Marcas que manejamos</h2></div><a href="{{ url_for('marcas') }}">Todas {{ icon('i-arrow') }}</a></div>
+    <div class="brands">{% for m in marcas %}<a class="brand-pill" href="{{ url_for('catalogo', marca=m) }}">{{ m }}</a>{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

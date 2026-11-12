@@ -1,0 +1,21 @@
+{% extends 'interno/_panel.html' %}
+{% block panel %}
+<p class="muted" style="margin-bottom:12px;max-width:80ch">Cuando alguien crea su cuenta con un teléfono, correo o nombre que ya está en REXORA, queda <strong>pendiente</strong>.
+  Confírmala solo si estás seguro de que es la misma persona (por ejemplo, después de hablar con ella). Mientras esté pendiente, la cuenta web no ve nada del historial de REXORA.</p>
+{% if temporal %}<div class="alert ok" style="margin-bottom:16px"><p>Contraseña temporal para la cuenta {{ temporal_id }}: <strong class="mono">{{ temporal }}</strong>. Dísela al cliente; puede entrar con ella ya. Esta clave no se vuelve a mostrar.</p></div>{% endif %}
+<div class="table-scroll"><table class="data">
+  <thead><tr><th>Cuenta web</th><th>Creada</th><th>Coincide en REXORA</th><th>Estado</th><th></th></tr></thead>
+  <tbody>{% for a in cuentas %}{% set r = rexora.get(a.rexora_cliente_id) %}<tr>
+    <td><strong>{{ a.nombre or 'Sin nombre' }}</strong><div class="muted" style="font-size:12px">{{ a.telefono or '' }} {{ a.correo or '' }}{% if a.correo and not a.correo_confirmado %} (sin confirmar){% endif %}</div></td>
+    <td>{{ a.creado[:10] }}</td>
+    <td>{% if r %}{{ r.name }}<div class="muted" style="font-size:12px">{{ r.phone }} {{ r.email }} · coincidió por {{ a.rexora_coincidencia }}</div>{% elif a.rexora_cliente_id %}Cliente {{ a.rexora_cliente_id }}{% else %}—{% endif %}</td>
+    <td>{{ {'ninguno': 'Cliente nuevo', 'pendiente': 'Pendiente', 'confirmado': 'Confirmado', 'rechazado': 'No es la misma persona'}[a.rexora_vinculo] }}</td>
+    <td style="white-space:nowrap">
+      {% if a.rexora_vinculo == 'pendiente' %}
+      <form method="post" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ a.id }}"><button class="btn btn-primary btn-sm" name="accion" value="confirmar" type="submit">Es la misma persona</button></form>
+      <form method="post" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ a.id }}"><button class="btn btn-secondary btn-sm" name="accion" value="rechazar" type="submit">No es</button></form>
+      {% endif %}
+      <form method="post" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ a.id }}"><button class="btn btn-ghost btn-sm" name="accion" value="contrasena" type="submit">Contraseña temporal</button></form>
+    </td></tr>
+  {% else %}<tr><td colspan="5" class="muted">Aún no hay cuentas web.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

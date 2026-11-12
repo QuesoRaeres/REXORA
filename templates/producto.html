@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, part, part_icon, avail, compat_badge, price, card with context %}
+{% block title %}{{ p.nombre }} {{ p.numero_parte }}{% endblock %}
+{% block description %}{{ p.nombre }}, número de parte {{ p.numero_parte }}.{% if p.aplicacion %} Aplicación: {{ p.aplicacion[:120] }}.{% endif %} {{ p.disponibilidad.texto }}.{% endblock %}
+{% block content %}
+<div class="wrap">
+  <nav class="crumbs" aria-label="Ruta">
+    <a href="{{ url_for('inicio') }}">Inicio</a><span aria-hidden="true">/</span>
+    {% set cat = categories|selectattr('slug','equalto',p.categoria)|first %}
+    {% if cat %}<a href="{{ url_for('catalogo', cat=cat.slug) }}">{{ cat.nombre }}</a><span aria-hidden="true">/</span>{% endif %}
+    <span aria-current="page">{{ p.numero_parte }}</span>
+  </nav>
+
+  <div class="pdp">
+    <div class="gallery">
+      {% if p.imagenes %}
+      <div class="main-img zoom"><img src="{{ p.imagenes[0] }}" alt="{{ p.nombre }} {{ p.numero_parte }}" width="1000" height="1000" data-main-img data-fallback="{{ part_icon(p.categoria) }}"></div>
+      {% if p.imagenes|length > 1 %}
+      <div class="thumbs" role="group" aria-label="Fotos">
+        {% for img in p.imagenes[:10] %}<button type="button" data-thumb="{{ img }}" aria-current="{{ 'true' if loop.first else 'false' }}" aria-label="Foto {{ loop.index }}"><img src="{{ img }}" alt="" loading="lazy" width="120" height="120"></button>{% endfor %}
+      </div>
+      {% endif %}
+      <p class="note" style="margin-top:8px">Imagen de referencia. Confirma con el número de parte.</p>
+      {% else %}
+      <div class="main-img noimg animable">{{ part(part_icon(p.categoria)) }}<span>Foto no disponible · imagen ilustrativa</span></div>
+      {% endif %}
+    </div>
+
+    <div class="pdp-info">
+      <span class="brand">{{ p.marca }}</span>
+      <h1>{{ p.nombre }}</h1>
+      <div class="codes">
+        <span class="code-row">No. de parte <span class="mono">{{ p.numero_parte }}</span><button class="copy" type="button" data-copy="{{ p.numero_parte }}" aria-label="Copiar número de parte">{{ icon('i-copy') }}</button></span>
+        <span class="code-row">SKU <span class="mono">{{ p.sku }}</span><button class="copy" type="button" data-copy="{{ p.sku }}" aria-label="Copiar SKU">{{ icon('i-copy') }}</button></span>
+      </div>
+
+      {# Compatibilidad con el vehículo elegido #}
+      {% if not vehiculo %}
+      <div class="compat sin_vehiculo">{{ icon('i-car') }}
+        <div><strong>¿Le queda a tu vehículo?</strong><p>Elige tu vehículo y te decimos si esta pieza es compatible.</p>
+          <button class="btn btn-secondary btn-sm" type="button" data-open-vehicle style="margin-top:10px">Elegir vehículo</button></div>
+      </div>
+      {% elif compat == 'verificada' %}
+      <div class="compat verificada">{{ icon('i-check') }}<div><strong>Compatible verificado con tu {{ vehiculo_texto }}</strong>
+        <p>Un asesor revisó esta aplicación{% if compat_row and compat_row.nota %}: {{ compat_row.nota }}{% endif %}.</p></div></div>
+      {% elif compat == 'no_compatible' %}
+      <div class="compat no_compatible">{{ icon('i-x') }}<div><strong>No es para tu {{ vehiculo_texto }}</strong>
+        <p>Nuestros asesores indican que no corresponde.{% if compat_row and compat_row.nota %} {{ compat_row.nota }}{% endif %}</p>
+        <a href="{{ url_for('catalogo', cat=p.categoria if p.categoria != 'otras' else None) }}" style="display:inline-block;margin-top:6px">Ver opciones para tu vehículo</a></div></div>
+      {% elif compat == 'fabricante' %}
+      <div class="compat fabricante">{{ icon('i-info') }}<div><strong>Según el fabricante, corresponde a tu {{ vehiculo_texto }}</strong>
+        <p>La aplicación del fabricante menciona tu modelo y año. Si tienes dudas de versión o motor, pregúntanos antes de comprar.</p></div></div>
+      {% else %}
+      <div class="compat sin_info">{{ icon('i-help') }}<div><strong>Sin información de compatibilidad para tu {{ vehiculo_texto }}</strong>
+        <p>Pregúntanos y lo revisamos con el número de parte.</p>
+        <a href="{{ url_for('cotizar', modo='asesoria', sku=p.sku, pieza=p.nombre, numero=p.numero_parte) }}" style="display:inline-block;margin-top:6px">Consultar con un asesor</a></div></div>
+      {% endif %}
+
+      <div style="display:flex;flex-direction:column;gap:6px">
+        {{ price(p, True) }}
+        {{ avail(p.disponibilidad) }}
+        {% if p.disponibilidad.estado == 'pedido' %}<p class="note">La conseguimos con un anticipo del {{ anticipo_pct }} %{% if tiempo_pedido %}; llega en {{ tiempo_pedido }}{% endif %}.</p>
+        {% elif hora_corte %}<p class="note">Aparta antes de las {{ hora_corte }} y recógela hoy.</p>{% endif %}
+      </div>
+
+      {% if p.precio_cents is not none %}
+      <div class="buy">
+        <div class="qty" data-qty>
+          <button type="button" data-step="-1" aria-label="Quitar una">−</button>
+          <input id="qty" type="number" min="1" max="99" value="1" inputmode="numeric" aria-label="Cantidad">
+          <button type="button" data-step="1" aria-label="Agregar una">+</button>
+        </div>
+        <button class="btn btn-primary" type="button" data-add="{{ p.sku }}" data-name="{{ p.nombre }}" data-qty-from="#qty"><span class="lbl">{{ icon('i-cart') }}Agregar al carrito</span></button>
+      </div>
+      {% else %}
+      <div class="alert info">{{ icon('i-info') }}<p>El precio de esta pieza se confirma con un asesor. Pídela y te respondemos con precio y tiempo de entrega.</p></div>
+      <div class="buy"><a class="btn btn-primary" href="{{ url_for('cotizar', sku=p.sku, pieza=p.nombre, numero=p.numero_parte) }}" style="flex:1 1 200px;height:48px">Solicitar cotización</a></div>
+      {% endif %}
+      {% if biz.whatsapp_url %}<a class="btn btn-wa" href="{{ wa_link('Hola, me interesa ' ~ p.nombre ~ ' (No. de parte ' ~ p.numero_parte ~ ', SKU ' ~ p.sku ~ ')' ~ (' para ' ~ vehiculo_texto if vehiculo_texto else '') ~ '.') }}" target="_blank" rel="noopener">{{ icon('i-wa') }}Preguntar por WhatsApp</a>{% endif %}
+
+      <div class="policy">
+        <div>{{ icon('i-store') }}<span>Recoge en tienda{% if biz.direccion %}: {{ biz.direccion }}{% endif %}.</span></div>
+        <div>{{ icon('i-shield') }}<span>Garantía según el fabricante. <a href="{{ url_for('ayuda', tema='garantias') }}">Ver condiciones</a></span></div>
+        <div>{{ icon('i-box') }}<span>Existencia consultada en tiempo real con nuestro inventario.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="section" style="padding-top:0">
+    <div class="tabs" role="tablist" aria-label="Detalles de la pieza">
+      <button type="button" role="tab" id="t-app" aria-controls="p-app" aria-selected="true">Aplicaciones</button>
+      <button type="button" role="tab" id="t-car" aria-controls="p-car" aria-selected="false" tabindex="-1">Características</button>
+      <button type="button" role="tab" id="t-eq" aria-controls="p-eq" aria-selected="false" tabindex="-1">Equivalencias</button>
+      <span class="tab-ink" aria-hidden="true"></span>
+    </div>
+    <div class="tabpanel" id="p-app" role="tabpanel" aria-labelledby="t-app">
+      {% if compat_tabla %}
+      <h3 style="margin-bottom:10px">Revisado por nuestros asesores</h3>
+      <div class="table-scroll"><table class="data">
+        <thead><tr><th>Marca</th><th>Modelo</th><th>Años</th><th>Motor</th><th>Versión</th><th>Resultado</th></tr></thead>
+        <tbody>{% for r in compat_tabla %}<tr><td>{{ r.marca|title }}</td><td>{{ r.modelo|title }}</td><td>{{ r.anio_desde }}–{{ r.anio_hasta }}</td><td>{{ r.motor or '—' }}</td><td>{{ r.version or '—' }}</td>
+          <td>{{ compat_badge('verificada' if r.estado == 'verificada' else 'no_compatible') }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      {% endif %}
+      {% if p.aplicacion %}
+      <h3 style="margin:{{ '20px' if compat_tabla else '0' }} 0 6px">Según el fabricante</h3>
+      <p class="app-text">{% if p.marca_vehiculo %}<strong>{{ p.marca_vehiculo }}</strong> · {% endif %}{{ p.aplicacion }}</p>
+      {% endif %}
+      {% if not compat_tabla and not p.aplicacion %}<p class="muted">Aún no tenemos aplicaciones publicadas para esta pieza. <a href="{{ url_for('cotizar', modo='asesoria', sku=p.sku, pieza=p.nombre, numero=p.numero_parte) }}">Pregúntanos</a>.</p>{% endif %}
+    </div>
+    <div class="tabpanel" id="p-car" role="tabpanel" aria-labelledby="t-car" hidden>
+      {% if p.descripcion %}<p style="max-width:70ch;margin-bottom:14px">{{ p.descripcion }}</p>{% endif %}
+      <div class="table-scroll" style="max-width:640px"><table class="data"><tbody>
+        <tr><th scope="row">Pieza</th><td>{{ p.tipo_nombre }}</td></tr>
+        <tr><th scope="row">Marca</th><td>{{ p.marca }}</td></tr>
+        <tr><th scope="row">No. de parte</th><td class="mono">{{ p.numero_parte }}</td></tr>
+        {% for k, v in p.caracteristicas %}<tr><th scope="row">{{ k }}</th><td>{{ v }}</td></tr>{% endfor %}
+      </tbody></table></div>
+    </div>
+    <div class="tabpanel" id="p-eq" role="tabpanel" aria-labelledby="t-eq" hidden>
+      {% if equivalentes %}
+      <p class="muted" style="margin-bottom:14px">Piezas equivalentes de otras marcas que manejamos.</p>
+      <div class="grid">{% for e in equivalentes %}{{ card(e) }}{% endfor %}</div>
+      {% else %}<p class="muted">No tenemos equivalencias publicadas para esta pieza.</p>{% endif %}
+    </div>
+  </section>
+
+  {% if relacionados %}
+  <section class="section" style="padding-top:0">
+    <div class="section-head"><div><h2>También en {{ cat.nombre if cat else 'esta categoría' }}</h2></div></div>
+    <div class="grid">{% for r in relacionados %}{{ card(r) }}{% endfor %}</div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

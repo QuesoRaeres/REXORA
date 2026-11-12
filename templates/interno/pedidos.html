@@ -1,0 +1,21 @@
+{% extends 'interno/_panel.html' %}
+{% block panel %}
+{% set abiertos = namespace(n=0) %}{% for k, n in conteos.items() if k not in ('entregado', 'cancelado') %}{% set abiertos.n = abiertos.n + n %}{% endfor %}
+<div class="kpis">
+  <a class="kpi" href="{{ url_for('staff_home') }}" {% if estado == 'abiertos' %}aria-current="true"{% endif %}><strong>{{ abiertos.n }}</strong><span>Abiertos</span></a>
+  {% for k, et in estados.items() %}<a class="kpi" href="{{ url_for('staff_home', estado=k) }}" {% if estado == k %}aria-current="true"{% endif %}><strong>{{ conteos.get(k, 0) }}</strong><span>{{ et[0] }}</span></a>{% endfor %}
+  <a class="kpi" href="{{ url_for('staff_quotes') }}"><strong>{{ pendientes.cotizaciones }}</strong><span>Cotizaciones nuevas</span></a>
+  <a class="kpi" href="{{ url_for('staff_messages') }}"><strong>{{ pendientes.mensajes }}</strong><span>Mensajes sin atender</span></a>
+</div>
+<div class="table-scroll"><table class="data">
+  <thead><tr><th>Folio</th><th>Fecha</th><th>Cliente</th><th>Entrega</th><th>Total</th><th>Anticipo</th><th>Estado</th></tr></thead>
+  <tbody>
+  {% for o in pedidos %}<tr>
+    <td><a class="mono" href="{{ url_for('staff_order', folio=o.folio) }}">{{ o.folio }}</a></td><td>{{ o.creado[:10] }}</td>
+    <td>{{ o.nombre }}<div class="muted mono" style="font-size:12px">{{ o.telefono }}</div></td>
+    <td>{{ 'Tienda' if o.entrega == 'tienda' else 'Local' }}</td><td>{{ money(o.total_cents) }}</td>
+    <td>{% if o.anticipo_cents %}{{ money(o.anticipo_cents) }}{% if o.pagado_cents >= o.anticipo_cents %} ✓{% endif %}{% else %}—{% endif %}</td>
+    <td><span class="status st-{{ o.estado }}">{{ estados[o.estado][0] }}</span></td></tr>
+  {% else %}<tr><td colspan="7" class="muted">No hay pedidos en esta vista.</td></tr>{% endfor %}
+  </tbody></table></div>
+{% endblock %}

@@ -1,0 +1,143 @@
+<svg class="sprite parts" width="0" height="0" aria-hidden="true" focusable="false">
+  <!-- Ilustraciones originales de REXORA Web. Clases: s = trazo, f1/f2 = rellenos neutros, fa = naranja de marca.
+       Grupos animables: .spin (gira), .press (se comprime), .lift (se eleva), .spark (destello). -->
+  <symbol id="p-disc" viewBox="0 0 120 120">
+    <g class="x-spin">
+      <circle class="x-f1 x-s" cx="60" cy="60" r="46"/>
+      <circle class="x-s x-thin" cx="60" cy="60" r="38" fill="none" stroke-dasharray="2 6"/>
+      <circle class="x-s x-thin" cx="60" cy="60" r="31" fill="none" stroke-dasharray="2 7"/>
+      <circle class="x-f2 x-s" cx="60" cy="60" r="22"/>
+      <circle class="x-hole x-s" cx="60" cy="47" r="3"/><circle class="x-hole x-s" cx="72.4" cy="56" r="3"/>
+      <circle class="x-hole x-s" cx="67.6" cy="70.5" r="3"/><circle class="x-hole x-s" cx="52.4" cy="70.5" r="3"/>
+      <circle class="x-hole x-s" cx="47.6" cy="56" r="3"/>
+      <circle class="x-hole x-s" cx="60" cy="60" r="6"/>
+    </g>
+    <path class="x-fa x-s" d="M102.6 30.2A52 52 0 0 1 102.6 89.8L92.8 82.9A40 40 0 0 0 92.8 37.1Z"/>
+    <path class="x-s x-thin" d="M99 44v32" fill="none"/>
+  </symbol>
+
+  <symbol id="p-pads" viewBox="0 0 120 120">
+    <g class="x-lift">
+      <path class="x-fa x-s" d="M12 36Q60 12 108 36L104 44H100L96 54Q60 36 24 54L20 44H16Z"/>
+      <path class="x-f2 x-s" d="M26 48Q60 31 94 48L90 62Q60 47 30 62Z"/>
+      <path class="x-s x-thin" d="M60 39v14" fill="none"/>
+    </g>
+    <g>
+      <path class="x-fa x-s" d="M12 70Q60 46 108 70L104 78H100L96 88Q60 70 24 88L20 78H16Z"/>
+      <path class="x-f2 x-s" d="M26 82Q60 65 94 82L90 96Q60 81 30 96Z"/>
+      <path class="x-s x-thin" d="M60 73v14" fill="none"/>
+      <path class="x-s" d="M94 82l8 8" fill="none"/>
+    </g>
+  </symbol>
+
+  <symbol id="p-shock" viewBox="0 0 120 120">
+    <rect class="x-f2 x-s" x="48" y="56" width="24" height="42" rx="3"/>
+    <g class="x-press">
+      <rect class="x-f1 x-s" x="57" y="20" width="6" height="40"/>
+      <rect class="x-f2 x-s" x="42" y="27" width="36" height="6" rx="2"/>
+      <circle class="x-f1 x-s" cx="60" cy="13" r="7"/><circle class="x-hole x-s" cx="60" cy="13" r="2.5"/>
+    </g>
+    <path class="x-coil" d="M42 36L78 42L42 48L78 54L42 60L78 66L42 72"/>
+    <rect class="x-f1 x-s" x="42" y="73" width="36" height="6" rx="2"/>
+    <rect class="x-f1 x-s" x="56" y="98" width="8" height="5"/>
+    <circle class="x-f1 x-s" cx="60" cy="108" r="7"/><circle class="x-hole x-s" cx="60" cy="108" r="2.5"/>
+  </symbol>
+
+  <symbol id="p-oilfilter" viewBox="0 0 120 120">
+    <g class="x-lift">
+      <rect class="x-f2 x-s" x="33" y="20" width="54" height="14" rx="4"/>
+      <path class="x-s x-thin" d="M40 21v12M46 21v12M52 21v12M58 21v12M64 21v12M70 21v12M76 21v12M82 21v12" fill="none"/>
+      <rect class="x-fa x-s" x="30" y="32" width="60" height="64" rx="6"/>
+      <rect class="x-f1 x-s" x="30" y="50" width="60" height="26"/>
+      <path class="x-s x-thin" d="M40 59h40M40 67h26" fill="none"/>
+    </g>
+    <ellipse class="x-f2 x-s" cx="60" cy="100" rx="31" ry="7"/>
+    <ellipse class="x-hole x-s" cx="60" cy="100" rx="8" ry="2.5"/>
+  </symbol>
+
+  <symbol id="p-airfilter" viewBox="0 0 120 120">
+    <rect class="x-f2 x-s" x="12" y="28" width="96" height="64" rx="7"/>
+    <rect class="x-f1 x-s" x="21" y="37" width="78" height="46" rx="2"/>
+    <path class="x-s x-thin" fill="none" d="M21 37L26.5 83L32 37L37.5 83L43 37L48.5 83L54 37L59.5 83L65 37L70.5 83L76 37L81.5 83L87 37L92.5 83L98 37"/>
+    <path class="x-fa x-s" d="M12 50h-4v20h4"/>
+  </symbol>
+
+  <symbol id="p-plug" viewBox="0 0 120 120">
+    <g class="x-lift">
+      <rect class="x-f2 x-s" x="55" y="6" width="10" height="12" rx="2"/>
+      <rect class="x-f1 x-s" x="49" y="17" width="22" height="40" rx="7"/>
+      <path class="x-s x-thin" d="M49 25h22M49 32h22M49 39h22M49 46h22" fill="none"/>
+    </g>
+    <path class="x-fa x-s" d="M42 57h36l3 7-3 7H42l-3-7Z"/>
+    <path class="x-s x-thin" d="M54 57v14M66 57v14" fill="none"/>
+    <rect class="x-f2 x-s" x="47" y="71" width="26" height="6"/>
+    <rect class="x-f2 x-s" x="50" y="77" width="20" height="21"/>
+    <path class="x-s x-thin" d="M50 81l20-3M50 87l20-3M50 93l20-3" fill="none"/>
+    <path class="x-s" d="M60 98v5M66 98v9h-6" fill="none"/>
+    <g class="x-spark"><path class="x-sparkline" d="M50 106l-6 3M50 110l-7 0M53 113l-4 5" fill="none"/></g>
+  </symbol>
+
+  <symbol id="p-clutch" viewBox="0 0 120 120">
+    <circle class="x-fa x-s" cx="72" cy="64" r="40"/>
+    <circle class="x-f2 x-s" cx="72" cy="64" r="28"/>
+    <g class="x-spin" style="transform-origin:54px 58px">
+      <circle class="x-f1 x-s" cx="54" cy="58" r="40"/>
+      <circle class="x-f2 x-s" cx="54" cy="58" r="17"/>
+      <path class="x-s x-thin" fill="none" d="M54 41v-14M62.5 43.3l7-12.1M68.7 49.5l12.1-7M71 58h14M68.7 66.5l12.1 7M62.5 72.7l7 12.1M54 75v14M45.5 72.7l-7 12.1M39.3 66.5l-12.1 7M37 58h-14M39.3 49.5l-12.1-7M45.5 43.3l-7-12.1"/>
+      <circle class="x-hole x-s" cx="54" cy="58" r="6"/>
+    </g>
+    <circle class="x-f2 x-s" cx="100" cy="102" r="12"/><circle class="x-hole x-s" cx="100" cy="102" r="5"/>
+  </symbol>
+
+  <symbol id="p-waterpump" viewBox="0 0 120 120">
+    <path class="x-f2 x-s" d="M60 20c14 0 22 6 30 16s10 22 4 34-16 22-34 22-30-10-34-22 0-26 6-34 14-16 28-16Z"/>
+    <circle class="x-hole x-s" cx="38" cy="38" r="4"/><circle class="x-hole x-s" cx="86" cy="44" r="4"/><circle class="x-hole x-s" cx="58" cy="90" r="4"/>
+    <g class="x-spin">
+      <circle class="x-fa x-s" cx="60" cy="60" r="22"/>
+      <circle class="x-f1 x-s" cx="60" cy="60" r="9"/>
+      <path class="x-s x-thin" fill="none" d="M60 41v8M60 71v8M41 60h8M71 60h8"/>
+    </g>
+    <path class="x-f1 x-s" d="M92 70l16 6-3 9-16-6Z"/>
+  </symbol>
+
+  <symbol id="p-battery" viewBox="0 0 120 120">
+    <rect class="x-f1 x-s" x="28" y="24" width="14" height="10" rx="2"/>
+    <rect class="x-f1 x-s" x="78" y="24" width="14" height="10" rx="2"/>
+    <rect class="x-f2 x-s" x="14" y="33" width="92" height="64" rx="6"/>
+    <rect class="x-f1 x-s" x="14" y="33" width="92" height="14" rx="6"/>
+    <rect class="x-fa x-s" x="14" y="74" width="92" height="9"/>
+    <path class="x-sign" d="M29 60h12M35 54v12M79 60h12" fill="none"/>
+  </symbol>
+
+  <symbol id="p-belt" viewBox="0 0 120 120">
+    <path class="x-belt" d="M34 37L88 36A16 16 0 0 1 88 68L34 83A23 23 0 0 1 34 37Z"/>
+    <g class="x-spin" style="transform-origin:34px 60px">
+      <circle class="x-f2 x-s" cx="34" cy="60" r="18"/><circle class="x-f1 x-s" cx="34" cy="60" r="7"/>
+      <path class="x-s x-thin" d="M34 44v6M34 70v6M18 60h6M44 60h6" fill="none"/>
+    </g>
+    <g class="x-spin" style="transform-origin:88px 52px">
+      <circle class="x-f2 x-s" cx="88" cy="52" r="11"/><circle class="x-f1 x-s" cx="88" cy="52" r="4"/>
+    </g>
+  </symbol>
+
+  <symbol id="p-tierod" viewBox="0 0 120 120">
+    <rect class="x-f1 x-s" x="47" y="54" width="64" height="10" rx="3"/>
+    <path class="x-s x-thin" d="M88 54v10M93 54v10M98 54v10M103 54v10" fill="none"/>
+    <g class="x-lift">
+      <rect class="x-f1 x-s" x="27" y="18" width="14" height="22" rx="2"/>
+      <path class="x-s x-thin" d="M27 23h14M27 28h14M27 33h14" fill="none"/>
+      <path class="x-fa x-s" d="M22 46Q34 34 46 46L44 52Q34 44 24 52Z"/>
+    </g>
+    <circle class="x-f2 x-s" cx="34" cy="60" r="17"/>
+    <circle class="x-hole x-s" cx="34" cy="60" r="5"/>
+  </symbol>
+
+  <symbol id="p-radiator" viewBox="0 0 120 120">
+    <rect class="x-f1 x-s" x="18" y="26" width="84" height="70"/>
+    <path class="x-s x-thin" fill="none" d="M26 26v70M34 26v70M42 26v70M50 26v70M58 26v70M66 26v70M74 26v70M82 26v70M90 26v70"/>
+    <rect class="x-f2 x-s" x="10" y="22" width="12" height="78" rx="3"/>
+    <rect class="x-f2 x-s" x="98" y="22" width="12" height="78" rx="3"/>
+    <circle class="x-fa x-s" cx="104" cy="15" r="6"/>
+    <path class="x-f2 x-s" d="M4 34h6v8H4z M110 82h6v8h-6z"/>
+  </symbol>
+</svg>

@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REXORA Web · Tablero de diseño</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,600;112,700&family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Tablero de propuesta. En producción las fuentes se alojarán en el propio servidor. */
+:root{
+  --bg:#fff;--surface:#F5F6F7;--line:#E3E5E8;--line-2:#CDD1D6;--ink:#16191C;--ink-2:#5B636B;
+  --brand:#E4570F;--accent:#C94A0A;--accent-strong:#A33C08;--accent-soft:#FCEDE4;
+  --ok:#1B7F4B;--ok-soft:#E7F4EC;--warn:#7A5600;--warn-soft:#FBF4DC;--danger:#A8262F;--danger-soft:#FBE8EA;--info:#2F5FA8;--info-soft:#E9F0FA;
+  --graphite:#16191C;
+  --ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);--ease-drawer:cubic-bezier(.32,.72,0,1);
+  --f-display:"Archivo",system-ui,sans-serif;--f-ui:"Inter",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0F1214;--surface:#171B1E;--line:#2A3035;--line-2:#3A4248;--ink:#ECEEF0;--ink-2:#9AA3AB;
+  --brand:#F07A3A;--accent:#F07A3A;--accent-strong:#F59A66;--accent-soft:#2C1A10;--ok:#4CC38A;--ok-soft:#14261C;--warn:#E3B341;--warn-soft:#2A2310;--danger:#F27B83;--danger-soft:#2C1517;--info:#7FA8E8;--info-soft:#141E2C;--graphite:#0A0C0E;color-scheme:dark}}
+:root[data-theme=dark]{
+  --bg:#0F1214;--surface:#171B1E;--line:#2A3035;--line-2:#3A4248;--ink:#ECEEF0;--ink-2:#9AA3AB;
+  --brand:#F07A3A;--accent:#F07A3A;--accent-strong:#F59A66;--accent-soft:#2C1A10;--ok:#4CC38A;--ok-soft:#14261C;--warn:#E3B341;--warn-soft:#2A2310;--danger:#F27B83;--danger-soft:#2C1517;--info:#7FA8E8;--info-soft:#141E2C;--graphite:#0A0C0E;color-scheme:dark}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--f-ui);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+h1,h2,h3{font-family:var(--f-display);font-stretch:112%;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(28px,4vw,39px);line-height:1.15}
+h2{font-size:25px;margin-bottom:6px}
+h3{font-size:16px}
+.lede{color:var(--ink-2);max-width:62ch;margin:8px 0 0}
+section{padding:48px 0;border-top:1px solid var(--line)}
+.eyebrow{font:600 12px/1 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin-bottom:10px}
+.mono{font-family:var(--f-mono);font-weight:500}
+.notice{display:inline-flex;gap:8px;align-items:center;background:var(--warn-soft);color:var(--warn);border-radius:6px;padding:6px 10px;font-size:13px;font-weight:500}
+
+/* Barra superior del tablero */
+.top{position:sticky;top:0;z-index:20;background:var(--graphite);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:16px;height:60px}
+.logo{font:700 20px/1 var(--f-display);font-stretch:112%;letter-spacing:.14em;color:#fff;text-decoration:none}
+.logo b{color:var(--brand)}
+.top .spacer{flex:1}
+.seg{display:inline-flex;background:rgb(255 255 255 / .08);border-radius:8px;padding:3px}
+.seg button{all:unset;cursor:pointer;padding:6px 10px;border-radius:6px;font-size:13px;color:#C9CED3;transition:background-color 150ms ease,color 150ms ease}
+.seg button[aria-pressed=true]{background:#fff;color:#16191C}
+.seg button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+@media (max-width:640px){.top .label{display:none}}
+
+/* Paleta */
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:24px}
+.sw{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.sw i{display:block;height:64px}
+.sw div{padding:10px 12px;font-size:13px}
+.sw strong{display:block;font-weight:600}
+.sw span{color:var(--ink-2)}
+
+/* Tipografía */
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:24px}
+.type{border:1px solid var(--line);border-radius:10px;padding:20px}
+.type .big{font-size:34px;line-height:1.1;margin:10px 0}
+.type p{margin:0;color:var(--ink-2);font-size:13px}
+
+/* Botones */
+.btn{appearance:none;border:0;font:600 15px/1 var(--f-ui);height:44px;padding:0 18px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform 120ms var(--ease-out),background-color 150ms ease,border-color 150ms ease,color 150ms ease}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.btn-primary{background:var(--accent);color:#fff}
+:root[data-theme=dark] .btn-primary{color:#0F1214}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn-primary{color:#0F1214}}
+.btn-secondary{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-2)}
+.btn-ghost{background:transparent;color:var(--accent);padding:0 8px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+@media (hover:hover) and (pointer:fine){
+  .btn-primary:hover{background:var(--accent-strong)}
+  .btn-secondary:hover{box-shadow:inset 0 0 0 1px var(--ink-2)}
+}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:20px}
+
+/* Botón agregar con cambio de estado */
+.add{min-width:172px;position:relative}
+.add .lbl{display:inline-flex;align-items:center;gap:8px;transition:opacity 200ms ease,filter 200ms ease}
+.add.swap .lbl{opacity:0;filter:blur(2px)}
+
+/* Insignias */
+.badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;border-radius:6px;padding:5px 9px}
+.badge svg{width:15px;height:15px;flex:none}
+.b-ok{background:var(--ok-soft);color:var(--ok)}
+.b-info{background:var(--info-soft);color:var(--info)}
+.b-none{background:var(--surface);color:var(--ink-2)}
+.b-no{background:var(--danger-soft);color:var(--danger)}
+.b-warn{background:var(--warn-soft);color:var(--warn)}
+
+/* Tarjetas de producto */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:24px}
+.card{border:1px solid var(--line);border-radius:10px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;transition:border-color 150ms ease}
+@media (hover:hover) and (pointer:fine){.card:hover{border-color:var(--line-2)}}
+.card .ph{aspect-ratio:1;background:var(--surface);display:grid;place-items:center;color:var(--ink-2)}
+.card .ph svg{width:72px;height:72px;opacity:.55}
+.card .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.brand{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.pname{font-size:14px;font-weight:500;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:38px}
+.pn{font-family:var(--f-mono);font-size:12.5px;color:var(--ink-2)}
+.price{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:4px}
+.price small{font-size:12px;font-weight:400;color:var(--ink-2);margin-left:4px}
+.avail{display:flex;align-items:center;gap:6px;font-size:13px}
+.avail.ok{color:var(--ok)}.avail.warn{color:var(--warn)}.avail.q{color:var(--ink-2)}
+.avail svg{width:14px;height:14px}
+.card .btn{margin-top:auto;width:100%;height:40px;font-size:14px}
+.card .spacer{flex:1}
+
+/* Wireframes */
+.wf{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:24px;background:var(--bg)}
+.wf-head{background:var(--graphite);color:#fff;display:flex;align-items:center;gap:14px;padding:12px 18px}
+.wf-search{flex:1;height:38px;border-radius:8px;background:#fff;color:#5B636B;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:14px;min-width:0}
+.wf-search span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wf-search kbd{margin-left:auto;font:500 11px var(--f-mono);border:1px solid #CDD1D6;border-radius:4px;padding:1px 5px}
+.wf-chip{font-size:13px;border:1px solid rgb(255 255 255 / .25);border-radius:999px;padding:5px 10px;white-space:nowrap}
+.wf-cats{display:flex;gap:22px;padding:10px 18px;border-bottom:1px solid var(--line);font-size:13.5px;font-weight:500;overflow-x:auto;white-space:nowrap}
+.wf-hero{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;padding:32px 24px;background:var(--surface)}
+.wf-hero h3{font-size:26px;line-height:1.15}
+.picker{display:grid;grid-template-columns:repeat(5,1fr) auto;gap:8px;margin-top:18px}
+.sel{height:44px;border:1px solid var(--line-2);border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:13px;color:var(--ink-2)}
+.sel.on{color:var(--ink);border-color:var(--ink-2)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:4px;overflow-x:auto;scrollbar-width:none}
+.tabs span{white-space:nowrap;padding:8px 12px;font-size:13.5px;color:var(--ink-2);border-bottom:2px solid transparent}
+.tabs span.on{color:var(--ink);border-color:var(--accent);font-weight:600}
+.trust{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px 24px;border-bottom:1px solid var(--line)}
+.trust div{display:flex;gap:10px;align-items:center;font-size:13px;font-weight:500}
+.trust svg{width:22px;height:22px;color:var(--accent);flex:none}
+.wf-sec{padding:22px 24px}
+.wf-sec h4{margin:0 0 12px;font:600 15px var(--f-display);font-stretch:112%}
+.catgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+.cat{border:1px solid var(--line);border-radius:10px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12.5px;font-weight:500;text-align:center}
+.cat svg{width:28px;height:28px;color:var(--ink)}
+.ghostcards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.gc{border:1px solid var(--line);border-radius:10px;height:150px;background:linear-gradient(var(--surface),var(--surface)) top/100% 58% no-repeat}
+.cta-band{margin:0 24px 24px;border-radius:12px;background:var(--graphite);color:#fff;padding:22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.cta-band p{margin:4px 0 0;color:#C9CED3;font-size:14px}
+
+.cat-layout{display:grid;grid-template-columns:220px 1fr;min-height:420px}
+.filters{border-right:1px solid var(--line);padding:18px;font-size:13px;display:flex;flex-direction:column;gap:16px}
+.filters strong{display:block;margin-bottom:6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.chk{display:flex;align-items:center;gap:8px;margin:4px 0}
+.chk i{width:16px;height:16px;border:1.5px solid var(--line-2);border-radius:4px;flex:none}
+.chk i.on{background:var(--accent);border-color:var(--accent)}
+.chk em{margin-left:auto;font-style:normal;color:var(--ink-2)}
+.results{padding:18px}
+.rbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;font-size:13px}
+.fchip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line-2);border-radius:999px;padding:4px 10px}
+.rbar .sort{margin-left:auto;border:1px solid var(--line-2);border-radius:8px;padding:6px 10px}
+.ghostcards.three{grid-template-columns:repeat(3,1fr)}
+
+.pdp{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding:24px}
+.gallery .main{aspect-ratio:1;border-radius:10px;background:var(--surface);display:grid;place-items:center;color:var(--ink-2)}
+.gallery .main svg{width:120px;height:120px;opacity:.5}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.thumbs i{aspect-ratio:1;border-radius:8px;background:var(--surface);border:1px solid var(--line)}
+.thumbs i:first-child{border-color:var(--ink)}
+.pinfo{display:flex;flex-direction:column;gap:10px}
+.pinfo h3{font-size:22px;line-height:1.2}
+.pnrow{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink-2)}
+.pnrow .mono{color:var(--ink);font-size:15px}
+.compat{border-radius:10px;padding:14px;display:flex;gap:12px;background:var(--ok-soft);color:var(--ink)}
+.compat svg{width:22px;height:22px;color:var(--ok);flex:none;margin-top:1px}
+.compat p{margin:2px 0 0;font-size:13px;color:var(--ink-2)}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line-2);border-radius:10px;height:44px}
+.qty button{all:unset;width:40px;text-align:center;cursor:pointer;font-size:18px;height:100%}
+.qty span{min-width:28px;text-align:center;font-variant-numeric:tabular-nums}
+.buy{display:flex;gap:10px;flex-wrap:wrap}
+.buy .btn-primary{flex:1;min-width:180px}
+.pdp-tabs{padding:0 24px 24px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+
+/* Movimiento */
+.motion{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:24px}
+.demo{border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.demo p{margin:0;font-size:13px;color:var(--ink-2)}
+.cartbtn{position:relative;display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.count{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:999px;background:var(--accent);color:#fff;font-size:12px;overflow:hidden}
+:root[data-theme=dark] .count{color:#0F1214}
+.count span{display:block;transition:transform 150ms var(--ease-out),opacity 150ms ease}
+.count span.bump{transform:translateY(-4px);opacity:.4}
+.menuwrap{position:relative;align-self:flex-start}
+.menu{position:absolute;top:calc(100% + 6px);left:0;min-width:200px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 8px 24px rgb(16 20 24 / .08);
+  transform-origin:top left;transform:scale(.97);opacity:0;pointer-events:none;transition:transform 180ms var(--ease-out),opacity 180ms var(--ease-out);z-index:5}
+.menu.open{transform:scale(1);opacity:1;pointer-events:auto}
+.menu a{display:block;padding:8px 10px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:14px}
+.menu a:hover,.menu a:focus-visible{background:var(--surface);outline:none}
+
+.scrim{position:fixed;inset:0;background:rgb(10 12 14 / .4);opacity:0;pointer-events:none;transition:opacity 300ms ease;z-index:40}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(400px,100vw);background:var(--bg);border-left:1px solid var(--line);z-index:41;
+  transform:translateX(100%);transition:transform 200ms var(--ease-out);display:flex;flex-direction:column;visibility:hidden}
+.drawer.open{transform:translateX(0);transition:transform 300ms var(--ease-drawer);visibility:visible}
+.drawer header{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line)}
+.drawer .items{padding:18px;flex:1;display:flex;flex-direction:column;gap:14px}
+.line{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;font-size:13px}
+.line i{width:56px;height:56px;border-radius:8px;background:var(--surface)}
+.group{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.drawer footer{border-top:1px solid var(--line);padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.sum{display:flex;justify-content:space-between;font-size:14px}
+.sum.total{font-weight:600;font-size:16px}
+.iconbtn{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:8px}
+.iconbtn:focus-visible{outline:2px solid var(--accent)}
+
+.toaster{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:var(--graphite);color:#fff;border-radius:10px;padding:12px 16px;font-size:14px;display:flex;gap:14px;align-items:center;box-shadow:0 8px 24px rgb(16 20 24 / .16);pointer-events:auto;
+  transition:transform 300ms var(--ease-out),opacity 300ms ease}
+.toast.enter{transform:translateY(16px);opacity:0}
+.toast.leave{transform:translateY(8px);opacity:0;transition-duration:180ms}
+.toast button{all:unset;cursor:pointer;color:#F59A66;font-weight:600}
+
+.skel{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.skel i{height:90px;border-radius:8px;background:var(--surface);position:relative;overflow:hidden}
+.skel i::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgb(255 255 255 / .55),transparent);animation:shimmer 1.2s linear infinite}
+:root[data-theme=dark] .skel i::after{background:linear-gradient(90deg,transparent,rgb(255 255 255 / .06),transparent)}
+@keyframes shimmer{to{transform:translateX(100%)}}
+
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500}
+.field input{height:44px;border:1px solid var(--line-2);border-radius:8px;padding:0 12px;font:400 15px var(--f-ui);background:var(--bg);color:var(--ink);transition:border-color 150ms ease}
+.field input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.field input[aria-invalid=true]{border-color:var(--danger)}
+.err{color:var(--danger);font-weight:400;display:flex;gap:6px;align-items:center;transition:opacity 180ms ease,transform 180ms var(--ease-out)}
+.err[hidden]{display:flex;visibility:hidden;opacity:0;transform:translateY(-4px)}
+
+footer.page{padding:32px 0 48px;color:var(--ink-2);font-size:13px;border-top:1px solid var(--line)}
+
+@media (max-width:900px){
+  .wf-hero,.pdp{grid-template-columns:1fr}
+  .picker{grid-template-columns:1fr 1fr}
+  .picker .btn{grid-column:1/-1}
+  .trust{grid-template-columns:1fr 1fr}
+  .catgrid{grid-template-columns:repeat(4,1fr)}
+  .ghostcards{grid-template-columns:repeat(2,1fr)}
+  .cat-layout{grid-template-columns:1fr}
+  .filters{border-right:0;border-bottom:1px solid var(--line);flex-direction:row;flex-wrap:wrap}
+  .wf-chip.hide-sm{display:none}
+}
+@media (max-width:520px){.catgrid{grid-template-columns:repeat(3,1fr)}.ghostcards.three{grid-template-columns:1fr 1fr}.wf-head{gap:8px;padding:10px 12px}}
+
+@media (prefers-reduced-motion:reduce){
+  .btn:active{transform:none}
+  .menu{transform:none}
+  .drawer,.drawer.open{transition:opacity 200ms ease;transform:none;opacity:0}
+  .drawer.open{opacity:1}
+  .toast.enter,.toast.leave{transform:translateX(0)}
+  .count span.bump{transform:none}
+  .skel i::after{animation:none}
+  .err[hidden]{transform:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.2M12 17h.01"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2l1.6-6.8H6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6Z"/><path d="m8.8 12 2.2 2.2 4.4-4.4"/></symbol>
+  <symbol id="i-store" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5 5 4h14l1.5 5.5M4 9.5v10.5h16V9.5M3.5 9.5h17M9.5 20v-5.5h5V20"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a8 8 0 0 1-11.6 7.1L4 20l1.4-4.2A8 8 0 1 1 20 11.5Z"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.4 1.4 0 0 1 0 2l-6.7 6.7a1.4 1.4 0 0 1-2 0Z"/><circle cx="8" cy="8" r="1.3"/></symbol>
+  <symbol id="c-brake" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="3.5"/><path d="M16 5v3M16 24v3M5 16h3M24 16h3"/><path d="M22.5 6.5c3 1.6 5 4.6 5.3 8"/></symbol>
+  <symbol id="c-shock" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3v4M16 25v4"/><rect x="12" y="7" width="8" height="9" rx="1.5"/><path d="M14 16v9h4v-9"/><path d="M10 9l12 2M10 12l12 2"/></symbol>
+  <symbol id="c-engine" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13h3l2-3h8l2 3h3v4h2v-3h2v8h-2v-3h-2v4h-4l-2 3H11l-2-3H6Z"/><path d="M12 7h8M16 7v3"/></symbol>
+  <symbol id="c-filter" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><ellipse cx="16" cy="8" rx="8" ry="3"/><path d="M8 8v15c0 1.7 3.6 3 8 3s8-1.3 8-3V8"/><path d="M11 12v10M14 12.5v10M18 12.5v10M21 12v10"/></symbol>
+  <symbol id="c-plug" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3v4"/><rect x="13" y="7" width="6" height="5" rx="1"/><path d="M12 12h8v7h-8z"/><path d="M14 19v5h4v-5M16 24v3l-2 2"/></symbol>
+  <symbol id="c-battery" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="4" y="9" width="24" height="17" rx="2"/><path d="M8 9V6h4v3M20 9V6h4v3M8 17h4M10 15v4M20 17h4"/></symbol>
+  <symbol id="c-radiator" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="5" y="7" width="22" height="18" rx="1.5"/><path d="M9 7v18M13 7v18M17 7v18M21 7v18"/><path d="M27 11h2"/></symbol>
+  <symbol id="c-clutch" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="6"/><circle cx="16" cy="16" r="2"/><path d="M16 5v5M16 22v5M5 16h5M22 16h5"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#">REXORA<b>.</b></a>
+    <span class="label" style="color:#9AA3AB;font-size:13px">Tablero de diseño · Propuesta 1 · Naranja señal</span>
+    <span class="spacer"></span>
+    <div class="seg" role="group" aria-label="Tema">
+      <button type="button" data-theme="light" aria-pressed="true">Claro</button>
+      <button type="button" data-theme="dark" aria-pressed="false">Oscuro</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div style="padding:40px 0 32px">
+    <div class="eyebrow">REXORA Web · Identidad «Taller de precisión»</div>
+    <h1>Una tienda de refacciones que se siente como un buen mostrador.</h1>
+    <p class="lede">Ordenada, técnica y confiable. Neutros grafito, líneas finas y un solo color de acción. Este tablero acompaña a <span class="mono">PROPUESTA.md</span>.</p>
+    <p style="margin-top:16px"><span class="notice">Todos los productos, precios y vehículos de este tablero son ficticios y solo ilustran el diseño.</span></p>
+  </div>
+
+  <section>
+    <div class="eyebrow">01 · Color</div>
+    <h2>Paleta</h2>
+    <p class="lede">85 % neutros, 10 % grafito, 5 % acento. Los estados (disponible, sobre pedido, error) siempre van con ícono y texto, nunca solo color. Acento elegido: naranja señal, en dos tonos para cumplir el contraste.</p>
+    <div class="swatches">
+      <div class="sw"><i style="background:var(--bg);border-bottom:1px solid var(--line)"></i><div><strong>Fondo</strong><span>--bg</span></div></div>
+      <div class="sw"><i style="background:var(--surface)"></i><div><strong>Superficie</strong><span>--surface</span></div></div>
+      <div class="sw"><i style="background:var(--line)"></i><div><strong>Línea</strong><span>--line</span></div></div>
+      <div class="sw"><i style="background:var(--ink)"></i><div><strong>Grafito</strong><span>--ink</span></div></div>
+      <div class="sw"><i style="background:var(--ink-2)"></i><div><strong>Texto secundario</strong><span>--ink-2</span></div></div>
+      <div class="sw"><i style="background:var(--brand)"></i><div><strong>Naranja señal</strong><span>--brand · marca y foco</span></div></div>
+      <div class="sw"><i style="background:var(--accent)"></i><div><strong>Acento de acción</strong><span>--accent · botones</span></div></div>
+      <div class="sw"><i style="background:var(--ok)"></i><div><strong>Disponible</strong><span>--ok</span></div></div>
+      <div class="sw"><i style="background:var(--warn)"></i><div><strong>Sobre pedido</strong><span>--warn · ámbar</span></div></div>
+      <div class="sw"><i style="background:var(--danger)"></i><div><strong>Error</strong><span>--danger · carmesí</span></div></div>
+      <div class="sw"><i style="background:var(--info)"></i><div><strong>Según fabricante</strong><span>--info</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">02 · Tipografía</div>
+    <h2>Tres familias, tres trabajos</h2>
+    <div class="types">
+      <div class="type"><div class="eyebrow">Títulos · Archivo SemiExpanded</div><div class="big" style="font-family:var(--f-display);font-stretch:112%;font-weight:700">Frenos y suspensión</div><p>Ancha, de rotulación industrial. Automotriz sin ser deportiva.</p></div>
+      <div class="type"><div class="eyebrow">Interfaz · Inter</div><div class="big" style="font-weight:600;font-variant-numeric:tabular-nums">$1,284.00</div><p>Legible en tamaños pequeños. Cifras tabulares: los precios no «bailan».</p></div>
+      <div class="type"><div class="eyebrow">Número de parte · IBM Plex Mono</div><div class="big mono">0O 1Il 5S 8B</div><p>Distingue los caracteres que se confunden en una clave. Menos errores de compra.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">03 · Componentes</div>
+    <h2>Botones e insignias</h2>
+    <p class="lede">Presiona los botones: se reducen a 97 % al instante. El hover solo existe en dispositivos con cursor.</p>
+    <div class="row">
+      <button class="btn btn-primary" type="button">Agregar al carrito</button>
+      <button class="btn btn-secondary" type="button">Pedir asesoría</button>
+      <button class="btn btn-ghost" type="button">Ver equivalencias</button>
+      <button class="btn btn-primary" type="button" disabled>No disponible</button>
+    </div>
+    <div class="badges">
+      <span class="badge b-ok"><svg><use href="#i-check"/></svg>Compatible verificado</span>
+      <span class="badge b-info"><svg><use href="#i-info"/></svg>Según fabricante</span>
+      <span class="badge b-none"><svg><use href="#i-help"/></svg>Sin información</span>
+      <span class="badge b-no"><svg><use href="#i-x"/></svg>No compatible</span>
+      <span class="badge b-warn"><svg><use href="#i-clock"/></svg>Sobre pedido · 2–4 días</span>
+    </div>
+
+    <h3 style="margin-top:36px">Tarjetas de producto <span style="font-weight:400;color:var(--ink-2);font-family:var(--f-ui);font-size:13px">(datos ficticios)</span></h3>
+    <div class="cards">
+      <article class="card">
+        <div class="ph"><svg><use href="#c-brake"/></svg></div>
+        <div class="body">
+          <span class="brand">Marca A</span>
+          <span class="pname">Balatas delanteras cerámicas (ejemplo)</span>
+          <span class="pn">ABC-1234</span>
+          <span class="badge b-ok" style="align-self:flex-start"><svg><use href="#i-check"/></svg>Compatible verificado</span>
+          <span class="price">$1,284.00<small>IVA incluido</small></span>
+          <span class="avail ok"><svg><use href="#i-check"/></svg>Disponible · recoge hoy</span>
+          <span class="spacer"></span>
+          <button class="btn btn-primary add" type="button"><span class="lbl">Agregar</span></button>
+        </div>
+      </article>
+      <article class="card">
+        <div class="ph"><svg><use href="#c-shock"/></svg></div>
+        <div class="body">
+          <span class="brand">Marca B</span>
+          <span class="pname">Amortiguador delantero de gas (ejemplo)</span>
+          <span class="pn">XY 50-0O1I</span>
+          <span class="badge b-info" style="align-self:flex-start"><svg><use href="#i-info"/></svg>Según fabricante</span>
+          <span class="price">$2,150.00<small>IVA incluido</small></span>
+          <span class="avail warn"><svg><use href="#i-clock"/></svg>Sobre pedido · 2–4 días · anticipo</span>
+          <span class="spacer"></span>
+          <button class="btn btn-primary add" type="button"><span class="lbl">Agregar</span></button>
+        </div>
+      </article>
+      <article class="card">
+        <div class="ph"><svg><use href="#c-filter"/></svg></div>
+        <div class="body">
+          <span class="brand">Marca C</span>
+          <span class="pname">Filtro de aceite (ejemplo)</span>
+          <span class="pn">F-7788</span>
+          <span class="badge b-none" style="align-self:flex-start"><svg><use href="#i-help"/></svg>Sin información</span>
+          <span class="price" style="font-size:15px;color:var(--ink-2)">Precio por confirmar</span>
+          <span class="avail q"><svg><use href="#i-tag"/></svg>Te cotizamos en horario de atención</span>
+          <span class="spacer"></span>
+          <button class="btn btn-secondary" type="button" style="width:100%;height:40px;font-size:14px">Solicitar cotización</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">04 · Movimiento</div>
+    <h2>Microinteracciones</h2>
+    <p class="lede">Rápidas (≤ 300 ms), con curvas personalizadas y solo en <span class="mono">transform</span> y <span class="mono">opacity</span>. Con «movimiento reducido» activo en tu sistema, quedan solo fundidos.</p>
+    <div class="motion">
+      <div class="demo">
+        <h3>Agregar al carrito</h3>
+        <p>El botón confirma con un cambio de texto suavizado y el contador sube. Sin «pieza volando».</p>
+        <div class="row" style="margin:0">
+          <button class="btn btn-primary add" id="demoAdd" type="button"><span class="lbl">Agregar al carrito</span></button>
+          <button class="btn btn-secondary cartbtn" id="openCart" type="button"><svg width="20" height="20"><use href="#i-cart"/></svg>Carrito <span class="count"><span id="countNum">0</span></span></button>
+        </div>
+      </div>
+      <div class="demo">
+        <h3>Menú desde su origen</h3>
+        <p>Crece desde el botón que lo abre (180 ms), nunca desde cero ni desde el centro.</p>
+        <div class="menuwrap">
+          <button class="btn btn-secondary" id="sortBtn" type="button" aria-expanded="false" aria-controls="sortMenu">Ordenar: Relevancia ▾</button>
+          <div class="menu" id="sortMenu" role="menu">
+            <a href="#" role="menuitem">Relevancia</a><a href="#" role="menuitem">Precio menor</a><a href="#" role="menuitem">Precio mayor</a><a href="#" role="menuitem">Disponibles primero</a>
+          </div>
+        </div>
+      </div>
+      <div class="demo">
+        <h3>Eliminar con «Deshacer»</h3>
+        <p>En lugar de preguntar «¿seguro?», se elimina y se ofrece deshacer durante 5 s.</p>
+        <button class="btn btn-secondary" id="demoToast" type="button" style="align-self:flex-start">Eliminar artículo</button>
+      </div>
+      <div class="demo">
+        <h3>Carga de resultados</h3>
+        <p>Esqueletos con la forma del contenido. Si la carga dura menos de 300 ms no se muestran.</p>
+        <div class="skel"><i></i><i></i><i></i></div>
+      </div>
+      <div class="demo">
+        <h3>Validación de campo</h3>
+        <p>Se valida al salir del campo, sin sacudidas. Escribe menos de 10 dígitos y sal del campo.</p>
+        <label class="field">Teléfono (10 dígitos)
+          <input id="phone" inputmode="numeric" autocomplete="tel" aria-describedby="phoneErr" placeholder="55 0000 0000">
+          <span class="err" id="phoneErr" hidden><svg width="14" height="14"><use href="#i-x"/></svg>Escribe 10 dígitos.</span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">05 · Pantallas</div>
+    <h2>Inicio</h2>
+    <p class="lede">La primera pantalla resuelve la tarea: encontrar la pieza para tu vehículo. Sin carrusel publicitario.</p>
+    <div class="wf">
+      <div class="wf-head">
+        <span class="logo" style="font-size:16px">REXORA<b>.</b></span>
+        <div class="wf-search"><svg width="16" height="16"><use href="#i-search"/></svg><span>Busca por pieza, número de parte, marca o vehículo</span><kbd>/</kbd></div>
+        <span class="wf-chip hide-sm">Mi vehículo</span>
+        <span class="wf-chip hide-sm">Cuenta</span>
+        <svg width="22" height="22" style="color:#fff"><use href="#i-cart"/></svg>
+      </div>
+      <div class="wf-cats"><span>Frenos</span><span>Suspensión</span><span>Motor</span><span>Filtros</span><span>Encendido</span><span>Eléctrico</span><span>Enfriamiento</span><span>Embrague</span><span>Dirección</span><span style="color:var(--accent)">Todas ▾</span></div>
+      <div class="wf-hero">
+        <div>
+          <h3>¿Qué necesita tu vehículo?</h3>
+          <p class="lede" style="font-size:14px">Elige tu vehículo y te mostramos solo lo que le queda, con compatibilidad revisada.</p>
+        </div>
+        <div>
+          <div class="tabs"><span class="on">Por vehículo</span><span>Por número de parte</span><span>Por nombre</span></div>
+          <div class="picker">
+            <div class="sel on">Marca ▾</div><div class="sel on">Modelo ▾</div><div class="sel on">Año ▾</div><div class="sel">Versión ▾</div><div class="sel">Motor ▾</div>
+            <button class="btn btn-primary" type="button">Buscar piezas</button>
+          </div>
+          <p style="font-size:13px;margin:10px 0 0"><a href="#">¿No sabes tu versión o motor? Te ayudamos</a></p>
+        </div>
+      </div>
+      <div class="trust">
+        <div><svg><use href="#i-shield"/></svg>Compatibilidad revisada</div>
+        <div><svg><use href="#i-store"/></svg>Recoge en tienda</div>
+        <div><svg><use href="#i-chat"/></svg>Asesoría por WhatsApp</div>
+        <div><svg><use href="#i-tag"/></svg>Precios con IVA incluido</div>
+      </div>
+      <div class="wf-sec">
+        <h4>Categorías</h4>
+        <div class="catgrid">
+          <div class="cat"><svg><use href="#c-brake"/></svg>Frenos</div>
+          <div class="cat"><svg><use href="#c-shock"/></svg>Suspensión</div>
+          <div class="cat"><svg><use href="#c-engine"/></svg>Motor</div>
+          <div class="cat"><svg><use href="#c-filter"/></svg>Filtros</div>
+          <div class="cat"><svg><use href="#c-plug"/></svg>Encendido</div>
+          <div class="cat"><svg><use href="#c-battery"/></svg>Eléctrico</div>
+          <div class="cat"><svg><use href="#c-radiator"/></svg>Enfriamiento</div>
+          <div class="cat"><svg><use href="#c-clutch"/></svg>Embrague</div>
+        </div>
+      </div>
+      <div class="wf-sec" style="padding-top:0"><h4>Destacados</h4><div class="ghostcards"><i class="gc"></i><i class="gc"></i><i class="gc"></i><i class="gc"></i></div></div>
+      <div class="cta-band">
+        <div><strong style="font-family:var(--f-display);font-stretch:112%;font-size:18px">¿No encuentras tu pieza?</strong><p>Cotízala con nosotros. Respondemos en horario de atención.</p></div>
+        <div class="row" style="margin:0"><button class="btn btn-primary" type="button">Solicitar cotización</button><button class="btn btn-secondary" type="button" style="color:#fff;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .35)">WhatsApp</button></div>
+      </div>
+    </div>
+
+    <h2 style="margin-top:48px">Catálogo</h2>
+    <p class="lede">El vehículo elegido queda como chip y filtra todo. Cada filtro muestra cuántos resultados quedan.</p>
+    <div class="wf">
+      <div class="cat-layout">
+        <aside class="filters">
+          <div><strong>Compatibilidad</strong><div class="chk"><i class="on"></i>Solo verificadas<em>18</em></div><div class="chk"><i></i>Todas<em>48</em></div></div>
+          <div><strong>Disponibilidad</strong><div class="chk"><i class="on"></i>En tienda<em>11</em></div><div class="chk"><i></i>Sobre pedido<em>37</em></div></div>
+          <div><strong>Fabricante</strong><div class="chk"><i></i>Marca A<em>9</em></div><div class="chk"><i></i>Marca B<em>6</em></div><div class="chk"><i></i>Marca C<em>3</em></div></div>
+          <div><strong>Posición</strong><div class="chk"><i class="on"></i>Delantera<em>24</em></div><div class="chk"><i></i>Trasera<em>24</em></div></div>
+        </aside>
+        <div class="results">
+          <div style="font-size:12.5px;color:var(--ink-2);margin-bottom:6px">Inicio / Frenos / Balatas</div>
+          <h3 style="font-size:20px;margin-bottom:10px">Balatas · 11 resultados para <span class="fchip" style="font-family:var(--f-ui);font-size:13px;font-weight:500">Vehículo de ejemplo 2012 · 2.0 L ✕</span></h3>
+          <div class="rbar"><span class="fchip">En tienda ✕</span><span class="fchip">Delantera ✕</span><a href="#">Limpiar</a><span class="sort">Ordenar: Relevancia ▾</span></div>
+          <div class="ghostcards three"><i class="gc"></i><i class="gc"></i><i class="gc"></i><i class="gc"></i><i class="gc"></i><i class="gc"></i></div>
+          <p style="text-align:center;margin:18px 0 0"><button class="btn btn-secondary" type="button">Cargar más (6 de 11)</button></p>
+        </div>
+      </div>
+    </div>
+
+    <h2 style="margin-top:48px">Ficha de producto</h2>
+    <p class="lede">Compatibilidad, precio, disponibilidad y tiempo de entrega en la parte alta. Cada afirmación dice su origen.</p>
+    <div class="wf">
+      <div class="pdp">
+        <div class="gallery"><div class="main"><svg><use href="#c-brake"/></svg></div><div class="thumbs"><i></i><i></i><i></i><i></i></div></div>
+        <div class="pinfo">
+          <span class="brand">Marca A</span>
+          <h3>Balatas delanteras cerámicas (ejemplo)</h3>
+          <div class="pnrow">No. de parte <span class="mono">ABC-1234</span><button class="iconbtn" type="button" aria-label="Copiar número de parte" style="width:28px;height:28px">⧉</button></div>
+          <div class="compat"><svg><use href="#i-check"/></svg><div><strong>Compatible con tu vehículo de ejemplo 2012 · 2.0 L</strong><p>Verificado por REXORA · 3 nov 2026 · <a href="#">Cambiar vehículo</a></p></div></div>
+          <span class="price" style="font-size:28px">$1,284.00<small>IVA incluido</small></span>
+          <span class="avail ok"><svg><use href="#i-check"/></svg>Disponible · recoge hoy antes de las 18:00</span>
+          <div class="buy">
+            <div class="qty"><button type="button" aria-label="Menos">−</button><span>1</span><button type="button" aria-label="Más">+</button></div>
+            <button class="btn btn-primary add" type="button"><span class="lbl">Agregar al carrito</span></button>
+          </div>
+          <div class="buy"><button class="btn btn-secondary" type="button">Pedir asesoría</button><button class="btn btn-ghost" type="button"><svg width="18" height="18"><use href="#i-chat"/></svg>WhatsApp</button></div>
+        </div>
+      </div>
+      <div class="pdp-tabs">
+        <div class="tabs"><span class="on">Compatibilidad</span><span>Especificaciones</span><span>Equivalencias</span><span>Garantía</span></div>
+        <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Marca</th><th>Modelo</th><th>Años</th><th>Motor</th><th>Estado</th></tr></thead>
+          <tbody>
+            <tr><td>Marca X</td><td>Modelo 1</td><td>2011–2014</td><td>2.0 L 4 cil</td><td><span class="badge b-ok"><svg><use href="#i-check"/></svg>Verificado</span></td></tr>
+            <tr><td>Marca X</td><td>Modelo 2</td><td>2010–2013</td><td>2.5 L 5 cil</td><td><span class="badge b-info"><svg><use href="#i-info"/></svg>Según fabricante</span></td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="page"><div class="wrap">REXORA Web · Tablero de propuesta · No es la tienda final. Datos ficticios.</div></footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+  <header><h3 id="drawerTitle" style="font-size:18px">Tu carrito</h3><button class="iconbtn" id="closeCart" type="button" aria-label="Cerrar carrito"><svg width="20" height="20"><use href="#i-x"/></svg></button></header>
+  <div class="items">
+    <span class="group">Disponible en tienda</span>
+    <div class="line"><i></i><div><div class="brand">Marca A</div>Balatas delanteras (ejemplo)<div class="pn">ABC-1234</div></div><strong style="font-variant-numeric:tabular-nums">$1,284.00</strong></div>
+    <span class="group" style="margin-top:8px">Sobre pedido · anticipo 50 %</span>
+    <div class="line"><i></i><div><div class="brand">Marca B</div>Amortiguador (ejemplo)<div class="pn">XY 50-0O1I</div></div><strong style="font-variant-numeric:tabular-nums">$2,150.00</strong></div>
+  </div>
+  <footer>
+    <div class="sum"><span>Subtotal</span><span>$3,434.00</span></div>
+    <div class="sum"><span>Recoger en tienda</span><span>Gratis</span></div>
+    <div class="sum total"><span>Total (IVA incluido)</span><span>$3,434.00</span></div>
+    <div class="sum" style="color:var(--warn)"><span>Anticipo hoy</span><span>$1,075.00</span></div>
+    <button class="btn btn-primary" type="button" style="width:100%;margin-top:6px">Continuar compra</button>
+  </footer>
+</aside>
+<div class="toaster" id="toaster" aria-live="polite"></div>
+
+<script>
+'use strict';
+const root=document.documentElement;
+function pick(group,attr,value){
+  group.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===value)));
+}
+document.querySelectorAll('button[data-theme]').forEach(b=>b.addEventListener('click',()=>{root.dataset.theme=b.dataset.theme;pick(b.parentElement,'theme',b.dataset.theme)}));
+if(matchMedia('(prefers-color-scheme: dark)').matches){root.dataset.theme='dark';pick(document.querySelector('button[data-theme]').parentElement,'theme','dark')}
+
+/* Agregar: fundido con desenfoque y regreso */
+let count=0;const countNum=document.getElementById('countNum');
+function bump(){count++;countNum.classList.add('bump');setTimeout(()=>{countNum.textContent=count;countNum.classList.remove('bump')},120)}
+document.querySelectorAll('.add').forEach(btn=>{
+  const lbl=btn.querySelector('.lbl');const original=lbl.textContent;let timer;
+  btn.addEventListener('click',()=>{
+    clearTimeout(timer);btn.classList.add('swap');
+    setTimeout(()=>{lbl.textContent='✓ Agregado';btn.classList.remove('swap')},200);
+    bump();
+    timer=setTimeout(()=>{btn.classList.add('swap');setTimeout(()=>{lbl.textContent=original;btn.classList.remove('swap')},200)},1500);
+  });
+});
+
+/* Carrito lateral */
+const drawer=document.getElementById('drawer'),scrim=document.getElementById('scrim');let lastFocus;
+function openCart(){lastFocus=document.activeElement;drawer.classList.add('open');scrim.classList.add('open');drawer.setAttribute('aria-hidden','false');document.getElementById('closeCart').focus()}
+function closeCart(){drawer.classList.remove('open');scrim.classList.remove('open');drawer.setAttribute('aria-hidden','true');lastFocus&&lastFocus.focus()}
+document.getElementById('openCart').addEventListener('click',openCart);
+document.getElementById('closeCart').addEventListener('click',closeCart);
+scrim.addEventListener('click',closeCart);
+
+/* Menú */
+const sortBtn=document.getElementById('sortBtn'),menu=document.getElementById('sortMenu');
+function setMenu(open){menu.classList.toggle('open',open);sortBtn.setAttribute('aria-expanded',String(open))}
+sortBtn.addEventListener('click',e=>{e.stopPropagation();setMenu(!menu.classList.contains('open'))});
+menu.addEventListener('click',e=>{e.preventDefault();if(e.target.matches('a')){sortBtn.textContent='Ordenar: '+e.target.textContent+' ▾';setMenu(false)}});
+document.addEventListener('click',()=>setMenu(false));
+
+/* Esc cierra solo la capa de arriba */
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  if(drawer.classList.contains('open'))closeCart();
+  else if(menu.classList.contains('open')){setMenu(false);sortBtn.focus()}
+});
+
+/* Toast con deshacer (transiciones, interrumpibles; pausa al pasar el cursor o con la pestaña oculta) */
+const toaster=document.getElementById('toaster');
+document.getElementById('demoToast').addEventListener('click',()=>{
+  const t=document.createElement('div');t.className='toast enter';
+  t.innerHTML='<span>Artículo eliminado</span><button type="button">Deshacer</button>';
+  toaster.appendChild(t);requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.remove('enter')));
+  let left=5000,start=Date.now(),timer;
+  const close=()=>{clearTimeout(timer);t.classList.add('leave');setTimeout(()=>t.remove(),200)};
+  const run=()=>{start=Date.now();timer=setTimeout(close,left)};
+  const pause=()=>{clearTimeout(timer);left-=Date.now()-start};
+  t.addEventListener('mouseenter',pause);t.addEventListener('mouseleave',run);
+  document.addEventListener('visibilitychange',()=>document.hidden?pause():run());
+  t.querySelector('button').addEventListener('click',()=>{t.querySelector('span').textContent='Artículo restaurado';t.querySelector('button').remove();clearTimeout(timer);left=1500;run()});
+  run();
+});
+
+/* Validación al salir del campo */
+const phone=document.getElementById('phone'),err=document.getElementById('phoneErr');
+phone.addEventListener('blur',()=>{const ok=phone.value.replace(/\D/g,'').length===10||!phone.value;phone.setAttribute('aria-invalid',String(!ok));err.hidden=ok});
+phone.addEventListener('input',()=>{if(phone.getAttribute('aria-invalid')==='true'&&phone.value.replace(/\D/g,'').length===10){phone.setAttribute('aria-invalid','false');err.hidden=true}});
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon with context %}
+{% block title %}Panel interno{% endblock %}
+{% block content %}
+<div class="wrap" style="max-width:420px;padding:40px 16px">
+  <form class="panel" method="post" action="{{ url_for('staff_login') }}" data-once>
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="siguiente" value="{{ siguiente }}">
+    <h1 style="font-size:22px;margin-bottom:14px">Panel interno</h1>
+    {% if error %}<div class="alert error" style="margin-bottom:14px">{{ icon('i-alert') }}<p>{{ error }}</p></div>{% endif %}
+    <div style="display:grid;gap:14px">
+      <label class="field">Usuario<input name="usuario" autocomplete="username" required></label>
+      <label class="field">Contraseña<input name="contrasena" type="password" autocomplete="current-password" required></label>
+      <button class="btn btn-primary btn-block" type="submit">Entrar</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

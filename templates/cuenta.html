@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon with context %}
+{% block title %}Mi cuenta{% endblock %}
+{% block content %}
+<div class="wrap" style="padding-bottom:48px">
+  <nav class="crumbs" aria-label="Ruta"><a href="{{ url_for('inicio') }}">Inicio</a><span aria-hidden="true">/</span><span aria-current="page">Mi cuenta</span></nav>
+  <div class="cat-head"><div><h1>Hola{% if cliente.nombre %}, {{ cliente.nombre.split(' ')[0] }}{% endif %}</h1><p class="muted" style="margin-top:6px">{{ cliente.telefono }}{% if cliente.correo %} · {{ cliente.correo }}{% endif %}</p></div>
+    <form method="post" action="{{ url_for('cuenta_salir') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-secondary btn-sm" type="submit">Salir</button></form></div>
+  {% if guardado %}<div class="alert ok" style="margin-bottom:16px">{{ icon('i-check') }}<p>Guardamos tus datos.</p></div>{% endif %}
+  {% if error == 'datos' %}<div class="alert error" style="margin-bottom:16px">{{ icon('i-alert') }}<p>Revisa tu teléfono (10 dígitos) y tu correo.</p></div>
+  {% elif error == 'ocupado' %}<div class="alert error" style="margin-bottom:16px">{{ icon('i-alert') }}<p>Ese teléfono o correo ya está en otra cuenta.</p></div>{% endif %}
+  {% if enviado == '1' %}<div class="alert ok" style="margin-bottom:16px">{{ icon('i-check') }}<p>Te enviamos un enlace a tu correo para confirmarlo.</p></div>{% endif %}
+  {% if cliente.rexora_vinculo == 'pendiente' %}<div class="alert info" style="margin-bottom:16px">{{ icon('i-info') }}<p>Ya te tenemos registrado como cliente. Un asesor confirmará tu cuenta para unir tu historial de compras.</p></div>{% endif %}
+  <div class="admin-cols">
+    <div>
+      <div class="panel">
+        <h2 style="font-size:19px;margin-bottom:8px">Pedidos</h2>
+        {% for o in pedidos %}
+        <a class="line" style="grid-template-columns:minmax(0,1fr) auto;text-decoration:none;color:inherit" href="{{ url_for('pedido', folio=o.folio) }}">
+          <div><strong class="mono">{{ o.folio }}</strong><div class="muted" style="font-size:13px">{{ o.creado[:10] }} · {{ money(o.total_cents) }}</div></div>
+          <span class="status st-{{ o.estado }}">{{ estados[o.estado][0] }}</span></a>
+        {% else %}<p class="muted">Aún no tienes pedidos.</p>{% endfor %}
+      </div>
+      <div class="panel">
+        <h2 style="font-size:19px;margin-bottom:8px">Cotizaciones</h2>
+        {% for q in cotizaciones %}
+        <a class="line" style="grid-template-columns:minmax(0,1fr) auto;text-decoration:none;color:inherit" href="{{ url_for('cotizacion', folio=q.folio) }}">
+          <div><strong>{{ q.pieza }}</strong><div class="muted" style="font-size:13px"><span class="mono">{{ q.folio }}</span> · {{ q.creado[:10] }}{% if q.vehiculo %} · {{ q.vehiculo }}{% endif %}</div></div>
+          <span class="status {{ 'st-listo' if q.estado == 'respondida' else 'st-recibido' }}">{{ estados_cot.get(q.estado, q.estado) }}</span></a>
+        {% else %}<p class="muted">No has pedido cotizaciones. <a href="{{ url_for('cotizar') }}">Solicitar una</a>.</p>{% endfor %}
+      </div>
+    </div>
+    <form class="panel" method="post" action="{{ url_for('cuenta_datos') }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <h2 style="font-size:19px;margin-bottom:12px">Mis datos</h2>
+      <div style="display:grid;gap:14px">
+        <label class="field">Nombre<input name="nombre" value="{{ cliente.nombre }}" autocomplete="name"></label>
+        <label class="field">Teléfono<input name="telefono" type="tel" inputmode="numeric" value="{{ cliente.telefono }}" autocomplete="tel-national" required></label>
+        <label class="field">Correo {% if cliente.correo and cliente.correo_confirmado %}<span class="hint">confirmado</span>{% elif cliente.correo %}<span class="hint">sin confirmar</span>{% else %}<span class="hint">opcional</span>{% endif %}
+          <input name="correo" type="email" value="{{ cliente.correo }}" autocomplete="email"></label>
+        <label class="check"><input type="checkbox" name="avisos_whatsapp" value="1" {% if cliente.avisos_whatsapp %}checked{% endif %}>Avisos por WhatsApp</label>
+        <label class="check"><input type="checkbox" name="avisos_correo" value="1" {% if cliente.avisos_correo %}checked{% endif %}>Avisos por correo</label>
+        <button class="btn btn-primary" type="submit">Guardar</button>
+      </div>
+    </form>
+    {% if cliente.correo and not cliente.correo_confirmado and correo_activo %}
+    <form method="post" action="{{ url_for('cuenta_reenviar') }}" style="margin-top:-8px"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="btn btn-secondary btn-sm" type="submit">Enviarme el enlace para confirmar mi correo</button></form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

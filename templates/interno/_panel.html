@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Panel interno{% endblock %}
+{% block content %}
+<div class="wrap admin" style="padding-bottom:48px">
+  <nav class="admin-nav" aria-label="Panel interno">
+    <strong style="margin-right:8px">Panel interno</strong>
+    {% set seccion = request.endpoint %}
+    <a href="{{ url_for('staff_home') }}" {% if seccion in ('staff_home', 'staff_order') %}aria-current="page"{% endif %}>Pedidos</a>
+    <a href="{{ url_for('staff_quotes') }}" {% if seccion in ('staff_quotes', 'staff_quote') %}aria-current="page"{% endif %}>Cotizaciones</a>
+    <a href="{{ url_for('staff_accounts') }}" {% if seccion == 'staff_accounts' %}aria-current="page"{% endif %}>Cuentas web</a>
+    <a href="{{ url_for('staff_prices') }}" {% if seccion == 'staff_prices' %}aria-current="page"{% endif %}>Precios al momento</a>
+    <a href="{{ url_for('staff_messages') }}" {% if seccion == 'staff_messages' %}aria-current="page"{% endif %}>Mensajes</a>
+    <a href="{{ url_for('staff_catalog') }}" {% if seccion == 'staff_catalog' %}aria-current="page"{% endif %}>Catálogo y compatibilidad</a>
+    <a href="{{ url_for('staff_searches') }}" {% if seccion == 'staff_searches' %}aria-current="page"{% endif %}>Búsquedas sin resultado</a>
+    <span class="who">{{ staff.usuario }}
+      <form method="post" action="{{ url_for('staff_logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-ghost btn-sm" type="submit">Salir</button></form></span>
+  </nav>
+  {% if guardado %}<div class="alert ok" style="margin-bottom:16px"><p>Cambios guardados.</p></div>{% endif %}
+  {% block panel %}{% endblock %}
+</div>
+{% endblock %}

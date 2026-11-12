@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, err, part with context %}
+{% block title %}{{ 'Asesoría' if modo == 'asesoria' else 'Solicitar cotización' }}{% endblock %}
+{% block content %}
+<div class="wrap narrow" style="padding-bottom:48px">
+  <nav class="crumbs" aria-label="Ruta"><a href="{{ url_for('inicio') }}">Inicio</a><span aria-hidden="true">/</span><span aria-current="page">{{ 'Asesoría' if modo == 'asesoria' else 'Cotizar' }}</span></nav>
+  <div class="cat-head">
+    <div><h1>{% if modo == 'asesoria' %}Te ayudamos a encontrar tu pieza{% else %}Solicitar cotización{% endif %}</h1>
+      <p class="muted" style="margin-top:6px;max-width:60ch">Dinos qué necesitas y para qué vehículo. Un asesor revisa el número de parte y te responde con precio, compatibilidad y tiempo de entrega.</p></div>
+  </div>
+  {% if al_momento %}
+  <div class="quote-card big" style="margin-bottom:16px">
+    <div><span class="eyebrow">Cotización al momento · {{ datos.numero_parte }}</span>
+      <span class="price" style="font-size:30px">{{ money(al_momento.precio_cents) }}<small>IVA incluido · por pieza</small></span>
+      <span class="avail disponible">{{ icon('i-clock') }}{{ al_momento.llegada }}</span></div>
+    <p class="note">Déjanos tu teléfono y te confirmamos por WhatsApp o llamada antes de apartarla.</p>
+  </div>
+  {% endif %}
+  <form class="panel" method="post" action="{{ url_for('cotizar_enviar') }}" enctype="multipart/form-data" data-once novalidate>
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="clave" value="{{ clave }}">
+    <input type="hidden" name="modo" value="{{ modo }}"><input type="hidden" name="sku" value="{{ datos.get('sku', '') }}">
+    {% if errores %}<div class="alert error" style="margin-bottom:16px">{{ icon('i-alert') }}<p>Revisa los datos marcados.</p></div>{% endif %}
+    <div class="form-grid">
+      <label class="field full">¿Qué pieza necesitas?<input name="pieza" required value="{{ datos.get('pieza', '') }}" placeholder="Ej. bomba de agua, kit de clutch">{{ err(errores, 'pieza') }}</label>
+      <label class="field">Vehículo<input name="vehiculo" value="{{ datos.get('vehiculo', '') }}" placeholder="Marca, modelo, año y motor">{{ err(errores, 'vehiculo') }}</label>
+      <label class="field">Número de parte <span class="hint">si lo tienes</span><input name="numero_parte" class="mono" value="{{ datos.get('numero_parte', '') }}"></label>
+      <label class="field">VIN <span class="hint">opcional, 17 caracteres</span><input name="vin" class="mono" maxlength="17" autocapitalize="characters" value="{{ datos.get('vin', '') }}">{{ err(errores, 'vin') }}</label>
+      <label class="field">Cantidad<input name="cantidad" type="number" min="1" max="99" value="{{ datos.get('cantidad', 1) }}"></label>
+      <label class="field full">Foto de la pieza <span class="hint">opcional, JPG o PNG hasta 5 MB</span><input name="foto" type="file" accept="image/jpeg,image/png,image/webp">{{ err(errores, 'foto') }}</label>
+      <label class="field full">Comentarios <span class="hint">opcional</span><textarea name="mensaje" maxlength="300">{{ datos.get('mensaje', '') }}</textarea></label>
+      <label class="field">Nombre<input name="nombre" autocomplete="name" required value="{{ datos.get('nombre', '') }}">{{ err(errores, 'nombre') }}</label>
+      <label class="field">Teléfono <span class="hint">10 dígitos</span><input name="telefono" type="tel" inputmode="numeric" autocomplete="tel-national" required value="{{ datos.get('telefono', '') }}">{{ err(errores, 'telefono') }}</label>
+      <label class="field">Correo <span class="hint">opcional</span><input name="correo" type="email" autocomplete="email" value="{{ datos.get('correo', '') }}">{{ err(errores, 'correo') }}</label>
+      <fieldset class="field" style="border:0;padding:0;margin:0"><legend style="padding:0;margin-bottom:6px">¿Cómo te respondemos?</legend>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;font-weight:400">
+          {% for k, label in [('whatsapp', 'WhatsApp'), ('llamada', 'Llamada'), ('correo', 'Correo')] %}
+          <label class="check"><input type="radio" name="responder_por" value="{{ k }}" {% if datos.get('responder_por', 'whatsapp') == k %}checked{% endif %}>{{ label }}</label>{% endfor %}
+        </div></fieldset>
+    </div>
+    <div class="step-actions" style="justify-content:flex-end"><button class="btn btn-primary" type="submit" style="height:48px">Enviar solicitud</button></div>
+    <p class="note" style="margin-top:10px">Usamos tus datos solo para responderte. <a href="{{ url_for('ayuda', tema='privacidad') }}">Aviso de privacidad</a>.</p>
+  </form>
+</div>
+{% endblock %}

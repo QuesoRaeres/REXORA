@@ -1,0 +1,8 @@
+{% extends 'interno/_panel.html' %}
+{% block panel %}
+<p class="muted" style="margin-bottom:14px">Lo que los clientes buscaron y no encontraron. Sirve para decidir qué publicar o qué palabras agregar al diccionario.</p>
+<div class="table-scroll"><table class="data">
+  <thead><tr><th>Búsqueda</th><th>Vehículo</th><th>Veces</th><th>Última</th></tr></thead>
+  <tbody>{% for b in busquedas %}<tr><td>{{ b.texto }}</td><td>{{ b.vehiculo or '—' }}</td><td>{{ b.veces }}</td><td>{{ b.ultima[:10] }}</td></tr>
+  {% else %}<tr><td colspan="4" class="muted">Sin registros.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

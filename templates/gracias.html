@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, part with context %}
+{% block title %}Solicitud recibida{% endblock %}
+{% block content %}
+<div class="wrap narrow" style="padding:48px 16px">
+  <div class="empty animable" style="border-style:solid">
+    <span class="art">{{ part('p-pads') }}</span>
+    <div>
+      <h2>Recibimos tu solicitud</h2>
+      <p>Tu folio es <strong class="mono">{{ folio }}</strong>. Te respondemos {% if responder_por == 'llamada' %}por llamada{% elif responder_por == 'correo' %}por correo{% else %}por WhatsApp{% endif %} en horario de atención.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="{{ url_for('catalogo') }}">Seguir buscando</a>
+        {% if cliente %}<a class="btn btn-secondary" href="{{ url_for('cuenta') }}">Ver mis cotizaciones</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

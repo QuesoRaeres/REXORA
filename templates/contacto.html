@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, err with context %}
+{% block title %}Contacto y horarios{% endblock %}
+{% block content %}
+<div class="wrap" style="padding-bottom:48px">
+  <nav class="crumbs" aria-label="Ruta"><a href="{{ url_for('inicio') }}">Inicio</a><span aria-hidden="true">/</span><span aria-current="page">Contacto</span></nav>
+  <div class="cat-head"><h1>Contacto y horarios</h1></div>
+  <div class="cart-layout">
+    <form class="panel" method="post" action="{{ url_for('contacto') }}" data-once>
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="clave" value="{{ clave }}">
+      {% if enviado %}<div class="alert ok" style="margin-bottom:16px">{{ icon('i-check') }}<p>Recibimos tu mensaje. Te respondemos en horario de atención.</p></div>{% endif %}
+      <h2 style="font-size:19px;margin-bottom:14px">Escríbenos</h2>
+      <div class="form-grid">
+        <label class="field">Nombre<input name="nombre" autocomplete="name" required value="{{ datos.get('nombre', '') }}">{{ err(errores, 'nombre') }}</label>
+        <label class="field">Teléfono<input name="telefono" type="tel" inputmode="numeric" autocomplete="tel-national" value="{{ datos.get('telefono', '') }}">{{ err(errores, 'telefono') }}</label>
+        <label class="field full">Correo <span class="hint">teléfono o correo</span><input name="correo" type="email" autocomplete="email" value="{{ datos.get('correo', '') }}">{{ err(errores, 'correo') }}</label>
+        <label class="field full">Asunto<input name="asunto" value="{{ datos.get('asunto', '') }}"></label>
+        <label class="field full">Mensaje<textarea name="mensaje" required maxlength="1000">{{ datos.get('mensaje', '') }}</textarea>{{ err(errores, 'mensaje') }}</label>
+      </div>
+      <div class="step-actions" style="justify-content:flex-end"><button class="btn btn-primary" type="submit">Enviar mensaje</button></div>
+    </form>
+    <aside class="panel">
+      <h2 style="font-size:19px;margin-bottom:12px">{{ biz.nombre }}</h2>
+      <div class="policy" style="border:0;padding:0">
+        {% if biz.direccion %}<div>{{ icon('i-pin') }}<span>{{ biz.direccion }}{% if biz.mapa_url %} · <a href="{{ biz.mapa_url }}" target="_blank" rel="noopener">Ver mapa</a>{% endif %}</span></div>{% endif %}
+        {% if biz.telefono %}<div>{{ icon('i-phone') }}<a href="tel:{{ biz.telefono }}">{{ biz.telefono }}</a></div>{% endif %}
+        {% if biz.whatsapp_url %}<div>{{ icon('i-wa') }}<a href="{{ biz.whatsapp_url }}" target="_blank" rel="noopener">WhatsApp</a></div>{% endif %}
+        {% if biz.correo %}<div>{{ icon('i-mail') }}<a href="mailto:{{ biz.correo }}">{{ biz.correo }}</a></div>{% endif %}
+        {% if not (biz.direccion or biz.telefono or biz.whatsapp_url or biz.correo) %}<div>{{ icon('i-info') }}<span>Usa el formulario y te respondemos.</span></div>{% endif %}
+      </div>
+      {% if biz.horario %}
+      <h3 style="font-size:15px;margin:18px 0 8px">Horario</h3>
+      <table class="data"><tbody>{% for d, h in biz.horario %}<tr><td>{{ d }}</td><td>{{ h }}</td></tr>{% endfor %}</tbody></table>
+      {% endif %}
+      <a class="btn btn-secondary btn-block" style="margin-top:18px" href="{{ url_for('cotizar') }}">Solicitar cotización de una pieza</a>
+    </aside>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon with context %}
+{% block title %}Carrito{% endblock %}
+{% block content %}
+<div class="wrap" data-cart-page>
+  <nav class="crumbs" aria-label="Ruta"><a href="{{ url_for('inicio') }}">Inicio</a><span aria-hidden="true">/</span><span aria-current="page">Carrito</span></nav>
+  <div class="cat-head"><h1>Tu carrito</h1></div>
+  <div class="cart-layout">
+    <div data-cart-page-lines><p class="muted">Cargando…</p></div>
+    <aside class="panel summary" data-cart-summary hidden>
+      <h2 style="font-size:19px;margin-bottom:12px">Resumen</h2>
+      <div class="sum-row"><span>Subtotal</span><span data-sum="subtotal"></span></div>
+      <div class="sum-row"><span>Entrega</span><span class="muted">Se elige en el siguiente paso</span></div>
+      <div class="sum-row total"><span>Total con IVA</span><span data-sum="total"></span></div>
+      <div class="sum-row deposit" data-deposit-row hidden><span>Anticipo ({{ anticipo_pct }} % de lo sobre pedido)</span><span data-sum="anticipo"></span></div>
+      <p class="note" style="margin:10px 0 14px">Las existencias se revisan al momento. Lo que no alcance en tienda se marca «sobre pedido».</p>
+      <a class="btn btn-primary btn-block" href="{{ url_for('compra') }}" style="height:48px">Continuar compra</a>
+      <a class="btn btn-ghost btn-block" href="{{ url_for('catalogo') }}" style="margin-top:6px">Seguir buscando</a>
+    </aside>
+  </div>
+</div>
+{% endblock %}

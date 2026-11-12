@@ -1,0 +1,79 @@
+{% from '_macros.html' import icon, part, card with context %}
+{% set base_args = request.args.to_dict(flat=False) %}
+<div class="toolbar">
+  <button class="btn btn-secondary btn-sm filter-toggle" type="button" data-open-filters>{{ icon('i-filter') }}Filtros</button>
+  <span class="count">{{ total }} {{ 'refacción' if total == 1 else 'refacciones' }}{% if vehiculo and vehiculo.modelo and not q and compat != 'todas' %}{% set a = request.args.to_dict(flat=False) %}{% set _ = a.update({'compat': ['todas'], 'pag': []}) %}
+    para tu vehículo · <a href="{{ request.path }}?{{ a|urlencode_multi }}">ver todas</a>{% endif %}</span>
+  {% for m in marcas_sel %}
+  {% set a = request.args.to_dict(flat=False) %}{% set _ = a.update({'marca': marcas_sel|reject('equalto', m)|list, 'pag': []}) %}
+  <a class="fchip" data-partial href="{{ request.path }}?{{ a|urlencode_multi }}"><b>Marca</b> {{ m }}<i aria-label="Quitar">✕</i></a>
+  {% endfor %}
+  {% if disp %}{% set a = request.args.to_dict(flat=False) %}{% set _ = a.update({'disp': [], 'pag': []}) %}
+  <a class="fchip" data-partial href="{{ request.path }}?{{ a|urlencode_multi }}">{{ 'En tienda' if disp == 'tienda' else 'Sobre pedido' }}<i aria-label="Quitar">✕</i></a>{% endif %}
+  {% if compat == 'verificadas' %}{% set a = request.args.to_dict(flat=False) %}{% set _ = a.update({'compat': [], 'pag': []}) %}
+  <a class="fchip" data-partial href="{{ request.path }}?{{ a|urlencode_multi }}">Solo verificadas<i aria-label="Quitar">✕</i></a>{% endif %}
+  {% if pmin or pmax %}{% set a = request.args.to_dict(flat=False) %}{% set _ = a.update({'min': [], 'max': [], 'pag': []}) %}
+  <a class="fchip" data-partial href="{{ request.path }}?{{ a|urlencode_multi }}"><b>Precio</b> {{ pmin or '0' }}–{{ pmax or '∞' }}<i aria-label="Quitar">✕</i></a>{% endif %}
+
+  <div class="menu-wrap">
+    <button class="btn btn-secondary btn-sm" type="button" data-menu aria-haspopup="true" aria-expanded="false" aria-controls="menu-orden">Ordenar: {{ ordenes[orden] }}</button>
+    <div class="menu" id="menu-orden">
+      {% for key, label in ordenes.items() %}{% set a = request.args.to_dict(flat=False) %}{% set _ = a.update({'orden': [key], 'pag': []}) %}
+      <a data-partial href="{{ request.path }}?{{ a|urlencode_multi }}" {% if key == orden %}aria-current="true"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="seg" role="group" aria-label="Vista">
+    <button type="button" data-view="grid" aria-pressed="true" aria-label="Cuadrícula">{{ icon('i-grid') }}</button>
+    <button type="button" data-view="list" aria-pressed="false" aria-label="Lista">{{ icon('i-list') }}</button>
+  </div>
+</div>
+
+{% if resultados %}
+<div class="grid{% if not request.headers.get('X-Parcial') %} stagger{% endif %}">
+  {% for p in resultados %}{{ card(p) }}{% endfor %}
+</div>
+{% if hay_mas %}<div class="more"><a class="btn btn-secondary" data-partial href="{{ mas_url }}">Ver más refacciones</a></div>{% endif %}
+{% else %}
+<div class="empty">
+  <span class="art">{{ part('p-oilfilter') }}</span>
+  <div>
+    <h2>{% if q %}No encontramos «{{ q }}» publicado{% else %}No hay refacciones con estos filtros{% endif %}</h2>
+    <p>{% if q %}Puede que la tengamos o la consigamos. Pídela y te respondemos con precio y compatibilidad.{% else %}Quita algún filtro para ver más opciones.{% endif %}</p>
+    {% if q %}
+    <ul>
+      <li>Revisa el número de parte o escríbelo sin espacios.</li>
+      <li>Prueba solo con la pieza y el modelo, por ejemplo «balatas tsuru».</li>
+    </ul>
+    {% endif %}
+    <div class="actions">
+      <a class="btn btn-primary" href="{{ url_for('cotizar', pieza=q or None, vehiculo=vehiculo_busqueda_texto or None) }}">Solicitar cotización</a>
+      {% if q and wa_link('Hola, busco: ' ~ q) %}<a class="btn btn-secondary" href="{{ wa_link('Hola, busco: ' ~ q ~ (' para ' ~ vehiculo_busqueda_texto if vehiculo_busqueda_texto else '')) }}" target="_blank" rel="noopener">{{ icon('i-wa') }}Preguntar por WhatsApp</a>{% endif %}
+      {% if not q %}<a class="btn btn-secondary" data-partial href="{{ request.path }}">Quitar filtros</a>{% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% if q and q|length >= 3 %}
+<section class="ext" data-catalogos="{{ q }}" data-vehiculo="{{ vehiculo_busqueda_texto or '' }}"
+  data-iconos='{"frenos":"p-disc","suspension":"p-shock","direccion":"p-tierod","motor":"p-belt","filtros":"p-oilfilter","encendido":"p-plug","electrico":"p-battery","enfriamiento":"p-waterpump","embrague":"p-clutch"}'>
+  <div class="ext-head">
+    <h2>También te la conseguimos</h2>
+    <p class="muted">Piezas de catálogos de fabricantes. Si ves un precio, ya está cotizada: la pides y llega al día siguiente.</p>
+  </div>
+  <div class="ext-loading">
+    <div class="loader-head">
+      <span class="loader-parts" aria-hidden="true">{{ part('p-disc') }}{{ part('p-oilfilter') }}{{ part('p-shock') }}{{ part('p-plug') }}{{ part('p-clutch') }}</span>
+      <div class="loader-text">
+        <strong role="status" data-loader-msg>Revisando catálogos de fabricantes…</strong>
+        <span class="bar" aria-hidden="true"><i></i></span>
+        <small class="muted">Puede tardar unos segundos.</small>
+      </div>
+    </div>
+    <div class="grid skel-grid" aria-hidden="true">{% for i in range(4) %}<div class="skel"><span class="m"></span><span class="l"></span><span class="l s"></span><span class="b"></span></div>{% endfor %}</div>
+  </div>
+  <div class="grid ext-grid" hidden aria-live="polite"></div>
+  <p class="ext-none muted" hidden>No encontramos más opciones en catálogos. <a href="{{ url_for('cotizar', pieza=q, vehiculo=vehiculo_busqueda_texto or None) }}">Pídenos la pieza</a> y la buscamos por ti.</p>
+</section>
+{% endif %}
